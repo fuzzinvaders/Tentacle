@@ -21,6 +21,8 @@
 	import { podcastSkips } from '$lib/stores/podcastSkips.svelte';
 	import { isExternallyPaused } from '$lib/playbackState';
 	import { diagnostics } from '$lib/stores/diagnostics.svelte';
+	import { watchAudioRoute } from '$lib/audioRoute';
+	import { createRouteGuard } from '$lib/routeGuard';
 	import { Capacitor } from '@capacitor/core';
 	import {
 		KOFI,
@@ -857,6 +859,41 @@
 		player.playing = true;
 		playActive();
 	}
+
+	/**
+	 * Bluetooth (voiture, casque) qui décroche : PAUSE immédiate au lieu de continuer sur le
+	 * haut-parleur du téléphone ; reprise quand un périphérique Bluetooth revient.
+	 *
+	 * - Pause NETTE (`el.pause()`), sans le fondu de `player.pause()` : pendant un fondu, le son
+	 *   sortirait sur le haut-parleur.
+	 * - On ne reprend QUE si la lecture tournait au moment de la coupure (une pause voulue reste une
+	 *   pause) et dans les 4 h (pas de musique surprise le lendemain en remontant en voiture).
+	 * - Un petit délai avant la reprise laisse Android router le son vers le Bluetooth ; sinon les
+	 *   premières notes sortiraient encore sur le téléphone.
+	 */
+	const routeGuard = createRouteGuard({ maxAgeMs: 4 * 60 * 60 * 1000 });
+	$effect(() =>
+		watchAudioRoute({
+			onLost: () => {
+				routeGuard.routeLost(player.playing);
+				if (!player.playing && (!audioEl || audioEl.paused) && (!eqEl || eqEl.paused)) return;
+				diagnostics.log('pause', 'Sortie audio Bluetooth perdue : pause');
+				audioEl?.pause();
+				eqEl?.pause();
+				player.pause();
+			},
+			onBack: () => {
+				if (!routeGuard.routeBack()) return;
+				setTimeout(() => {
+					if (!player.playing) requestPlay('Bluetooth reconnecté');
+				}, 1200);
+			}
+		})
+	);
+	// L'utilisateur relance lui-même la lecture : plus de reprise automatique en attente.
+	$effect(() => {
+		if (player.playing) routeGuard.cancel();
+	});
 
 	/** Bascule lecture/pause en se fiant à l'ÉTAT RÉEL de l'élément audio, et non au booléen
 	 * interne : une bascule aveugle sur un état divergent produit le même « il faut appuyer deux

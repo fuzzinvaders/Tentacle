@@ -227,6 +227,9 @@ page ont été touchés récemment, donc une vérification s'impose.
 | 3.5.1 | `APK` : contrôles sur l'**écran verrouillé** | Titre, pochette, lecture/pause, suivant/précédent, barre de progression |
 | 3.5.2 | `APK` : lecture en arrière-plan (app minimisée) | La lecture continue |
 | 3.5.3 | `APK` : l'app **ne passe pas** sous les boutons de navigation Android | Contenu entièrement visible |
+| 3.5.4 | `APK` : lecture en cours sur le Bluetooth de la voiture, couper le contact (ou désactiver le Bluetooth) | **Pause** immédiate, rien ne sort sur le haut-parleur du téléphone |
+| 3.5.5 | `APK` : le Bluetooth revient (contact remis) dans les 4 h | La lecture **reprend** automatiquement, sur la voiture |
+| 3.5.6 | `APK` : mettre en pause soi-même, puis couper/remettre le Bluetooth | Reste en **pause** (jamais de reprise forcée) |
 | 3.5.4 | `APK` : couper le réseau en pleine lecture puis le rétablir | Le chien de garde relance la lecture figée |
 | 3.5.5 | `WEB` : se déconnecter puis se reconnecter | La configuration (sources, préférences, radios) est retrouvée |
 | 3.5.6 | `WEB` : ouvrir l'app dans deux onglets et changer un réglage | L'autre onglet se synchronise |

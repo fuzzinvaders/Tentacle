@@ -134,6 +134,12 @@ capacités natives (Capacitor) absentes d'un navigateur :
 - **Téléchargements hors-ligne** (système de fichiers natif) — voir [Guide d'utilisation](Guide-utilisation#hors-ligne).
 - **Réveil programmé** (notifications locales planifiées).
 - **Contrôles média système** enrichis + lecture en arrière-plan via un service de premier plan.
+- **Pause / reprise avec le Bluetooth** (plugin natif `AudioRoutePlugin`) : si la sortie Bluetooth
+  décroche (voiture éteinte ou hors de portée, casque déconnecté), la lecture se met en **pause**
+  au lieu de continuer sur le haut-parleur du téléphone ; quand un périphérique Bluetooth audio
+  revient, elle **reprend** toute seule — uniquement si elle tournait au moment de la coupure
+  (une pause voulue reste une pause) et dans les **4 heures** (pas de musique surprise le
+  lendemain). Les appels téléphoniques (profil SCO) n'interrompent pas la musique.
 - **Récupération directe des flux RSS** des podcasts intégrés (requête native, donc sans CORS ni
   proxy serveur).
 

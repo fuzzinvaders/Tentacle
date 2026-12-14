@@ -10,6 +10,9 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Plugin local : pause quand le Bluetooth décroche, reprise quand il revient. Doit être
+        // enregistré AVANT super.onCreate (le pont Capacitor charge les plugins à ce moment).
+        registerPlugin(AudioRoutePlugin.class);
         super.onCreate(savedInstanceState);
 
         // À partir de targetSdk 35, Android impose le mode edge-to-edge, et depuis targetSdk 36
