@@ -22,6 +22,8 @@
 		getRecentlyPlayedSongs,
 		getFrequentlyPlayedSongs,
 		getFavoriteSongs,
+		getFavoriteAlbums,
+		getFavoriteArtists,
 		setFavorite,
 		getInstantMix,
 		getSimilarArtists,
@@ -114,6 +116,8 @@
 	let recentlyPlayed = $state<JellyfinItem[]>([]);
 	let frequentlyPlayed = $state<JellyfinItem[]>([]);
 	let favoriteSongs = $state<JellyfinItem[]>([]);
+	let favoriteAlbums = $state<JellyfinItem[]>([]);
+	let favoriteArtists = $state<JellyfinItem[]>([]);
 	let loadedCats = new Set<Category>();
 
 	// Tri & filtre des albums.
@@ -186,6 +190,10 @@
 	const albumItems = $derived(albums.map((a) => imageOf(a)));
 	const artistItems = $derived(artists.map((a) => ({ ...imageOf(a, true), subtitle: undefined })));
 	const artistAlbumItems = $derived(artistAlbums.map((a) => imageOf(a)));
+	const favoriteAlbumItems = $derived(favoriteAlbums.map((a) => imageOf(a)));
+	const favoriteArtistItems = $derived(
+		favoriteArtists.map((a) => ({ ...imageOf(a, true), subtitle: undefined }))
+	);
 	const similarArtistItems = $derived(
 		similarArtists.map((a) => ({ ...imageOf(a, true), subtitle: undefined }))
 	);
@@ -328,6 +336,20 @@
 				)
 			: favoriteSongs
 	);
+	const filteredFavoriteAlbumItems = $derived(
+		normalizedQuery
+			? favoriteAlbumItems.filter(
+					(a) =>
+						a.title.toLowerCase().includes(normalizedQuery) ||
+						(a.subtitle ?? '').toLowerCase().includes(normalizedQuery)
+				)
+			: favoriteAlbumItems
+	);
+	const filteredFavoriteArtistItems = $derived(
+		normalizedQuery
+			? favoriteArtistItems.filter((a) => a.title.toLowerCase().includes(normalizedQuery))
+			: favoriteArtistItems
+	);
 	const filteredSuggestionSections = $derived(
 		suggestionSections
 			.map((s) => ({ ...s, items: s.items.filter(matches) }))
@@ -371,7 +393,18 @@
 				const page = await getArtistsPage(conn, parent);
 				artists = page.items;
 				artistsTotal = page.total;
-			} else if (cat === 'favoris') favoriteSongs = await getFavoriteSongs(conn);
+			} else if (cat === 'favoris') {
+				// Titres, albums ET artistes : le ♥ d'un album ou d'un artiste ne doit pas disparaître.
+				// Albums/artistes en échec non bloquant (le catalogue des titres reste affiché).
+				const [songs, favAlbums, favArtists] = await Promise.all([
+					getFavoriteSongs(conn),
+					getFavoriteAlbums(conn).catch(() => [] as JellyfinItem[]),
+					getFavoriteArtists(conn).catch(() => [] as JellyfinItem[])
+				]);
+				favoriteSongs = songs;
+				favoriteAlbums = favAlbums;
+				favoriteArtists = favArtists;
+			}
 			else if (cat === 'suggestions') {
 				const [added, recentSongs, freqSongs] = await Promise.all([
 					getRecentlyAddedAlbums(conn, parent),
@@ -435,7 +468,8 @@
 			artistAlbums.find((a) => a.Id === albumId) ??
 			recentlyAdded.find((a) => a.Id === albumId) ??
 			recentlyPlayed.find((a) => a.Id === albumId) ??
-			frequentlyPlayed.find((a) => a.Id === albumId)
+			frequentlyPlayed.find((a) => a.Id === albumId) ??
+			favoriteAlbums.find((a) => a.Id === albumId)
 		);
 	}
 
@@ -464,7 +498,8 @@
 		const artist =
 			artists.find((a) => a.Id === artistId) ??
 			searchArtistsRes.find((a) => a.Id === artistId) ??
-			similarArtists.find((a) => a.Id === artistId);
+			similarArtists.find((a) => a.Id === artistId) ??
+			favoriteArtists.find((a) => a.Id === artistId);
 		if (!artist) return;
 		selectedArtist = artist;
 		artistAlbums = [];
@@ -623,6 +658,14 @@
 	function closeAlbum() {
 		selectedAlbum = null;
 		albumTracks = [];
+		// Retour sur « Favoris » après avoir (dé)marqué des favoris dans l'album : on recharge.
+		if (category === 'favoris' && !loadedCats.has('favoris')) loadCategory('favoris');
+	}
+
+	/** Depuis « Favoris » : ouvre la fiche d'un artiste (qui vit dans l'onglet Artistes). */
+	function openFavoriteArtist(artistId: string) {
+		switchCategory('artistes');
+		openArtist(artistId);
 	}
 
 	function playTrack(item: JellyfinItem) {
@@ -786,9 +829,20 @@
 		if (!conn) return;
 		const next = !(item.UserData?.IsFavorite ?? false);
 		item.UserData = { ...(item.UserData ?? {}), IsFavorite: next }; // maj optimiste (label)
+		if (!next) {
+			favoriteAlbums = favoriteAlbums.filter((a) => a.Id !== item.Id);
+			favoriteArtists = favoriteArtists.filter((a) => a.Id !== item.Id);
+		}
+		loadedCats.delete('favoris'); // la vue Favoris se recharge à sa prochaine ouverture
 		setFavorite(conn, item.Id, next)
 			.then(() => toasts.info(next ? '♥ Ajouté aux favoris' : 'Retiré des favoris'))
-			.catch(() => toasts.error('Favori impossible.'));
+			.catch((err) => {
+				// Retour en arrière : sans cela le ♥ restait allumé alors que Jellyfin avait refusé.
+				item.UserData = { ...(item.UserData ?? {}), IsFavorite: !next };
+				toasts.error(
+					err instanceof JellyfinApiError ? `Favori impossible : ${err.message}` : 'Favori impossible.'
+				);
+			});
 	}
 
 	async function playAlbumById(id: string) {
@@ -952,6 +1006,8 @@
 			recentlyPlayed = [];
 			frequentlyPlayed = [];
 			favoriteSongs = [];
+			favoriteAlbums = [];
+			favoriteArtists = [];
 			loadedCats = new Set();
 			selectedArtist = null;
 			selectedAlbum = null;
@@ -1160,9 +1216,21 @@
 				{/if}
 			{/if}
 		{:else if category === 'favoris'}
-			{#if favoriteSongs.length === 0}
-				<p class="loading">Aucun favori pour l'instant. Touche le ♥ sur un titre pour l'ajouter.</p>
+			{#if favoriteSongs.length === 0 && favoriteAlbums.length === 0 && favoriteArtists.length === 0}
+				<p class="loading">Aucun favori pour l'instant. Touche le ♥ sur un titre, un album ou un artiste pour l'ajouter.</p>
 			{:else}
+				{#if filteredFavoriteArtistItems.length > 0}
+					<h3 class="section-title">Artistes</h3>
+					<LibraryGrid items={filteredFavoriteArtistItems} onSelect={openFavoriteArtist} menuFor={artistMenu} />
+				{/if}
+				{#if filteredFavoriteAlbumItems.length > 0}
+					<h3 class="section-title">Albums</h3>
+					<LibraryGrid items={filteredFavoriteAlbumItems} onSelect={(id) => openAlbum(id, 'category')} menuFor={albumMenu} badgeFor={albumBadge} />
+				{/if}
+				{#if favoriteSongs.length > 0}
+					<h3 class="section-title">Titres</h3>
+				{/if}
+				{#if favoriteSongs.length > 0}
 				<div class="fav-actions">
 					<button
 						type="button"
@@ -1199,6 +1267,7 @@
 							</li>
 						{/each}
 					</ol>
+				{/if}
 				{/if}
 			{/if}
 		{:else if category === 'downloads'}

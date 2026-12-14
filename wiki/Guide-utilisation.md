@@ -94,7 +94,9 @@ rien n'est masqué en silence, même sur une très grosse collection.
 
 ### ♥ Favoris
 
-Tes titres favoris Jellyfin, avec **▶ Tout lire** et un ♥ par ligne pour retirer le favori.
+Tes favoris Jellyfin, en trois sections : **Artistes**, **Albums** (un clic ouvre la fiche) et **Titres**,
+avec **▶ Tout lire** et un ♥ par ligne de titre pour retirer le favori. Le ♥ d'un album ou d'un artiste
+(fiche, menu contextuel) les ajoute ici ; la vue se recharge à chaque retour.
 
 ### ⭳ Téléchargés — **APK**
 

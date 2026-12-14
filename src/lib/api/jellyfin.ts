@@ -499,11 +499,52 @@ export async function setFavorite(
 ): Promise<void> {
 	// Démo : rien à écrire (l'interface fait déjà une mise à jour optimiste du ♥).
 	if (isDemo(conn)) return;
-	await jfSend(
+	const method = favorite ? 'POST' : 'DELETE';
+	// Route actuelle (Jellyfin 10.9+, l'identifiant utilisateur passe en paramètre) d'abord : les
+	// versions récentes retirent peu à peu les anciennes routes « /Users/{id}/… ». Repli sur
+	// l'ancienne route pour les serveurs plus vieux, qui ne connaissent pas la nouvelle (404/405).
+	try {
+		await jfSend(conn, method, `/UserFavoriteItems/${itemId}?${buildQuery({ userId: conn.userId })}`);
+	} catch (err) {
+		if (!(err instanceof ApiError) || (err.status !== 404 && err.status !== 405)) throw err;
+		await jfSend(conn, method, `/Users/${conn.userId}/FavoriteItems/${itemId}`);
+	}
+}
+
+/** Albums marqués favoris (♥), pour la vue « Favoris ». */
+export async function getFavoriteAlbums(conn: JellyfinConnection): Promise<JellyfinItem[]> {
+	if (isDemo(conn)) return [];
+	const data = await jfGet<{ Items?: JellyfinItem[] }>(
 		conn,
-		favorite ? 'POST' : 'DELETE',
-		`/Users/${conn.userId}/FavoriteItems/${itemId}`
+		itemsPath(conn.userId, {
+			IncludeItemTypes: 'MusicAlbum',
+			Recursive: 'true',
+			Filters: 'IsFavorite',
+			SortBy: 'SortName',
+			SortOrder: 'Ascending',
+			Fields: ITEM_FIELDS,
+			Limit: MAX_ITEMS
+		})
 	);
+	return data.Items ?? [];
+}
+
+/** Artistes marqués favoris (♥), pour la vue « Favoris ». */
+export async function getFavoriteArtists(conn: JellyfinConnection): Promise<JellyfinItem[]> {
+	if (isDemo(conn)) return [];
+	const data = await jfGet<{ Items?: JellyfinItem[] }>(
+		conn,
+		`/Artists?${buildQuery({
+			userId: conn.userId,
+			Filters: 'IsFavorite',
+			Recursive: 'true',
+			SortBy: 'SortName',
+			SortOrder: 'Ascending',
+			Fields: 'ProviderIds',
+			Limit: MAX_ITEMS
+		})}`
+	);
+	return data.Items ?? [];
 }
 
 /** Tous les titres marqués favoris (♥), pour la vue « Favoris ». */
@@ -643,10 +684,13 @@ async function getFocusedMix(
 	itemId: string,
 	limit: number
 ): Promise<JellyfinItem[]> {
-	const seed = await jfGet<JellyfinItem>(
+	// Liste filtrée par Ids (route stable, déjà utilisée partout) plutôt que /Users/{id}/Items/{id}.
+	const seedRes = await jfGet<{ Items?: JellyfinItem[] }>(
 		conn,
-		`/Users/${conn.userId}/Items/${itemId}?${buildQuery({ Fields: MIX_FIELDS })}`
+		itemsPath(conn.userId, { Ids: itemId, Fields: MIX_FIELDS })
 	);
+	const seed = seedRes.Items?.[0];
+	if (!seed) return [];
 
 	// Titres de la graine (artiste → ses titres, album → ses pistes, titre → lui seul).
 	let seedTracks: JellyfinItem[] = [];
