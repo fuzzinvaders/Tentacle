@@ -668,10 +668,21 @@
 		openArtist(artistId);
 	}
 
+	/** Lit un titre DANS SON CONTEXTE : un titre d'album (ou de la liste des favoris) charge toute la
+	 * liste et démarre à ce titre, ce qui remplace la file précédente et laisse l'album entier dans
+	 * la file (réécoute en boucle). Hors contexte, le titre est simplement joué. */
 	function playTrack(item: JellyfinItem) {
 		const conn = jellyfin.connection;
 		if (!conn) return;
-		player.playNow(songToTrack(conn, item));
+		const list =
+			selectedAlbum && albumTracks.some((t) => t.Id === item.Id)
+				? albumTracks
+				: category === 'favoris' && !selectedAlbum
+					? filteredFavoriteSongs
+					: null;
+		const at = list ? list.findIndex((t) => t.Id === item.Id) : -1;
+		if (list && at !== -1) player.playCollection(list.map((t) => songToTrack(conn, t)), at);
+		else player.playNow(songToTrack(conn, item));
 	}
 
 	function playAlbum() {

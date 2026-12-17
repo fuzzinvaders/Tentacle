@@ -260,8 +260,12 @@ sauter, **✕** pour retirer.
 
 - **Vider** ne coupe **pas** la lecture en cours : seuls les titres à venir sont retirés.
 - **Enregistrer en playlist** *(si Jellyfin est connecté)* enregistre la file comme playlist Jellyfin.
-- Un titre qui se termine naturellement **sort** de la file ; le bouton **⏭** manuel, lui, ne
-  retire rien.
+- Un titre qui se termine **reste** dans la file : l'album ou la playlist en cours peut être
+  réécouté en boucle (répétition **tout**), ou en revenant en arrière. Seuls les épisodes de podcast
+  « à suivre » en sortent une fois écoutés.
+- Lancer un **autre album ou une autre playlist** (▶, ou clic sur un de ses titres) **remplace** la
+  file ; un clic sur un titre d'album charge tout l'album et démarre à ce titre. En mode aléatoire,
+  chaque titre est joué une fois avant qu'un autre ne soit rejoué.
 
 ### Gestes sur la barre
 

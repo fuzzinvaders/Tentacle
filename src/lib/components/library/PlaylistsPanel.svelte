@@ -97,7 +97,11 @@
 	function playTrack(m: MatchedTrack) {
 		const jfConn = jellyfin.connection;
 		if (!jfConn || !m.jf) return;
-		player.playNow(songToTrack(jfConn, m.jf));
+		// Playlist ListenBrainz : on charge les titres disponibles, à partir de celui choisi.
+		const playable = matched.filter((x) => x.jf !== null);
+		const at = playable.indexOf(m);
+		if (at === -1) player.playNow(songToTrack(jfConn, m.jf));
+		else player.playCollection(playable.map((x) => songToTrack(jfConn, x.jf!)), at);
 	}
 
 	function playPlaylist() {
@@ -105,8 +109,7 @@
 		if (!jfConn) return;
 		const playable = matched.filter((m) => m.jf !== null);
 		if (playable.length === 0) return;
-		player.playNow(songToTrack(jfConn, playable[0].jf!));
-		for (let i = 1; i < playable.length; i++) player.enqueue(songToTrack(jfConn, playable[i].jf!));
+		player.playCollection(playable.map((m) => songToTrack(jfConn, m.jf!)));
 	}
 
 	/**
@@ -221,7 +224,10 @@
 
 	function playJfTrack(item: JellyfinItem) {
 		const conn = jellyfin.connection;
-		if (conn) player.playNow(songToTrack(conn, item));
+		if (!conn) return;
+		const at = jfTracks.findIndex((t) => t.Id === item.Id);
+		if (at === -1) player.playNow(songToTrack(conn, item));
+		else player.playCollection(jfTracks.map((t) => songToTrack(conn, t)), at);
 	}
 
 	$effect(() => {

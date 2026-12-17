@@ -1228,16 +1228,12 @@
 			player.pause();
 			return;
 		}
-		// Fin naturelle : retire le titre fini de la file et enchaîne le suivant
-		// (musique comme podcasts « à suivre »).
+		// Fin naturelle : enchaîne le suivant. Les titres joués restent dans la file (seuls les
+		// épisodes de podcast « à suivre » en sortent), pour pouvoir réécouter l'album en boucle.
 		const finished = player.current;
-		player.advanceEnded();
+		const exhausted = player.advanceEnded();
 		// Lecture sans fin : file Jellyfin épuisée → on enchaîne un mix de titres similaires.
-		if (
-			settings.values.endlessPlayback &&
-			finished?.source === 'jellyfin' &&
-			player.queue.length === 0
-		) {
+		if (settings.values.endlessPlayback && finished?.source === 'jellyfin' && exhausted) {
 			maybeStartEndlessRadio(finished);
 		}
 	}

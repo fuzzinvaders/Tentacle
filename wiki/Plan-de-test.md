@@ -196,6 +196,8 @@ page ont été touchés récemment, donc une vérification s'impose.
 | 3.2.3 | Réordonner la file | L'ordre est respecté, le titre courant continue |
 | 3.2.4 | Retirer un titre de la file | Retiré sans interrompre la lecture |
 | 3.2.5 | Précédent / Suivant | Cohérent, y compris en mode aléatoire. Précédent après plus de 3 s : retour au début du titre ; 2e appui : titre d'avant |
+| 3.2.5b | Laisser un album se terminer, puis répétition « tout » | Les titres restent dans la file ; l'album recommence au titre 1 |
+| 3.2.5c | Lancer un autre album | La file est remplacée par celle du nouvel album |
 | 3.2.6 | Répétition (aucune / file / titre) | Les trois modes se comportent comme annoncé |
 
 ### 3.3 Confort d'écoute

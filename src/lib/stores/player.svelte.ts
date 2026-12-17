@@ -180,57 +180,91 @@ class PlayerStore {
 		if (curId) this.currentIndex = this.queue.findIndex((t) => t.id === curId);
 	}
 
-	/** Remplace toute la file par une nouvelle liste et démarre au début (albums, « Tout lire »,
-	 * « Titres populaires »…) — évite l'empilement des lectures précédentes dans la file. */
-	playCollection(tracks: Track[]) {
+	/** Titres déjà joués pendant ce tour en mode aléatoire (évite de rejouer un titre avant d'avoir
+	 * fait le tour de la file). Non réactif : purement interne. */
+	private shufflePlayed = new Set<string>();
+
+	/** Remplace toute la file par une nouvelle liste et démarre au début, ou au titre `startIndex`
+	 * (albums, playlists, « Tout lire »…). La file précédente est vidée : changer d'album repart
+	 * d'une file propre, alors que la file de l'album en cours reste intacte jusque-là (de quoi
+	 * l'écouter en boucle). */
+	playCollection(tracks: Track[], startIndex = 0) {
 		this.queue = tracks.slice();
-		this.currentIndex = tracks.length > 0 ? 0 : -1;
-		this.positionSec = 0;
+		this.currentIndex =
+			tracks.length > 0 ? Math.min(Math.max(0, Math.floor(startIndex)), tracks.length - 1) : -1;
+		this.shufflePlayed.clear();
+		this.positionSec = this.current?.resumeSec ?? 0;
 		this.playing = tracks.length > 0;
 		this.errorMessage = '';
 	}
 
-	/** Enchaînement à la fin d'un titre (lecture naturellement terminée) : on RETIRE le titre
-	 * fini de la file (les titres lus ne s'y accumulent pas) puis on joue le suivant. Le bouton
-	 * « suivant » manuel, lui, ne retire rien (voir next()). */
-	advanceEnded() {
-		if (this.queue.length === 0) return;
-		// Répétition « tout » : on boucle sans rien retirer (sinon la file finirait vide).
-		if (this.repeat === 'all') {
-			this.next();
-			return;
-		}
+	/** Enchaînement à la fin d'un titre (lecture naturellement terminée). Le titre fini RESTE dans
+	 * la file : un album ou une playlist peut ainsi être réécouté (répétition « tout », retour en
+	 * arrière…). Seuls les épisodes de podcast sont retirés (liste « À suivre » qui se consomme).
+	 * Renvoie `true` si la file est arrivée à son terme (plus rien à enchaîner). */
+	advanceEnded(): boolean {
+		if (this.queue.length === 0) return true;
 		const finished = this.currentIndex;
+		const finishedTrack = this.queue[finished];
 
-		// Choix du prochain AVANT retrait, pour gérer aléatoire/répétition proprement.
-		if (this.shuffle && this.queue.length > 2) {
-			// Un autre titre au hasard (hors celui qui vient de finir).
-			let pick: number;
-			do {
-				pick = Math.floor(Math.random() * this.queue.length);
-			} while (pick === finished);
-			// Retire le fini ; ajuste l'index du choix s'il était après.
-			this.queue.splice(finished, 1);
-			this.currentIndex = pick > finished ? pick - 1 : pick;
+		if (finishedTrack?.podcastMeta) return this.advanceRemovingFinished(finished);
+
+		let nextIndex: number;
+		if (this.shuffle && this.queue.length > 1) {
+			// Aléatoire : on joue chaque titre une fois avant d'en rejouer un.
+			if (finishedTrack) this.shufflePlayed.add(finishedTrack.id);
+			const candidates = this.queue
+				.map((t, i) => i)
+				.filter((i) => i !== finished && !this.shufflePlayed.has(this.queue[i].id));
+			if (candidates.length === 0) {
+				if (this.repeat !== 'all') {
+					this.playing = false;
+					return true;
+				}
+				// Tour terminé en répétition « tout » : nouveau tour.
+				this.shufflePlayed.clear();
+				if (finishedTrack) this.shufflePlayed.add(finishedTrack.id);
+				const others = this.queue.map((t, i) => i).filter((i) => i !== finished);
+				nextIndex = others[Math.floor(Math.random() * others.length)];
+			} else {
+				nextIndex = candidates[Math.floor(Math.random() * candidates.length)];
+			}
 		} else {
-			this.queue.splice(finished, 1);
-			// Après retrait, l'index pointe déjà sur le titre suivant (décalé à la place du fini).
-			// (Le cas répétition « tout » est traité plus haut par un retour anticipé.)
-			if (this.currentIndex >= this.queue.length) {
-				// C'était le dernier : file épuisée.
-				this.playing = false;
-				this.currentIndex = this.queue.length > 0 ? this.queue.length - 1 : -1;
-				return;
+			nextIndex = finished + 1;
+			if (nextIndex >= this.queue.length) {
+				if (this.repeat !== 'all') {
+					this.playing = false;
+					return true;
+				}
+				nextIndex = 0;
 			}
 		}
 
+		this.currentIndex = nextIndex;
+		this.positionSec = this.queue[nextIndex].resumeSec ?? 0;
+		this.playing = true;
+		return false;
+	}
+
+	/** Ancien comportement, réservé aux podcasts : retire l'épisode fini puis joue le suivant. */
+	private advanceRemovingFinished(finished: number): boolean {
+		this.queue.splice(finished, 1);
 		if (this.queue.length === 0) {
 			this.currentIndex = -1;
 			this.playing = false;
-			return;
+			return true;
+		}
+		if (this.shuffle && this.queue.length > 1) {
+			this.currentIndex = Math.floor(Math.random() * this.queue.length);
+		} else if (this.currentIndex >= this.queue.length) {
+			// Dernier de la liste : file épuisée.
+			this.playing = false;
+			this.currentIndex = this.queue.length - 1;
+			return true;
 		}
 		this.positionSec = this.queue[this.currentIndex].resumeSec ?? 0;
 		this.playing = true;
+		return false;
 	}
 
 	/** Play a track immediately: jump to it in the queue (adding it if new). */
