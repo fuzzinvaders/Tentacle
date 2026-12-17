@@ -142,6 +142,13 @@ publication)*
 | 2.1.4 | Ouvrir un album dont certains titres ont un artiste différent (compilation) | Les boutons ⏭ et ♡ de chaque ligne sont **alignés verticalement** |
 | 2.1.5 | Lire un titre, puis **Vider la file** (lecteur ou `Ctrl+K`) | La lecture **continue** ; seuls les titres à venir sont retirés |
 | 2.1.6 | Vider la file alors que rien ne joue | File vide, pas d'erreur |
+| 2.1.7 | Android : ouvrir une fiche d'album puis **Retour** | La fiche se ferme (on reste dans la Bibliothèque) ; un 2ᵉ Retour va à l'Accueil ; un 3ᵉ quitte l'app |
+| 2.1.8 | Ouvrir le plein écran, le menu d'un titre ou la recherche (🔍), puis **Retour** | Seule cette couche se ferme |
+| 2.1.9 | Tactile : balayer un titre vers la droite / vers la gauche | « Lire ensuite » / « Ajouté à la file » + courte vibration (si activée) |
+| 2.1.10 | Bibliothèque → Albums, changer d'onglet puis revenir ; ouvrir un album puis fermer | Même catégorie ; liste au même endroit de défilement |
+| 2.1.11 | Plein écran → **🚗** | Trois gros boutons, reste actif à la réouverture |
+| 2.1.12 | Réseau mobile + réglage Wi-Fi uniquement : lancer un téléchargement | Refusé avec un message ; en Wi-Fi, ça démarre |
+| 2.1.13 | Favoris → **⭳ Hors-ligne** (APK) | Les titres favoris se téléchargent, compteur `n/total` |
 
 ### 2.2 Synchronisation PinePods — `WEB` + `APK`
 

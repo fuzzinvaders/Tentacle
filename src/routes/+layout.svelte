@@ -4,6 +4,9 @@
 	import { untrack } from 'svelte';
 	import favicon from '$lib/assets/favicon.svg';
 	import { page } from '$app/state';
+	import { replaceState } from '$app/navigation';
+	import { trackLayer, syncFromHistory } from '$lib/stores/backStack.svelte';
+	import { buzz } from '$lib/haptics';
 	import { ui, type SpaceId } from '$lib/stores/ui.svelte';
 	import { player } from '$lib/stores/player.svelte';
 	import { settings, EQ_FREQUENCIES, EQ_GAIN_LIMIT } from '$lib/stores/settings.svelte';
@@ -55,9 +58,42 @@
 		nowPlayingTab = t;
 		nowPlayingOpen = true;
 	}
+	// Bouton Retour (Android) / geste retour : ferme d'abord le plein écran, puis revient à
+	// l'Accueil depuis un autre espace, et ne quitte l'app qu'ensuite. Voir backStack.
+	trackLayer(
+		() => nowPlayingOpen,
+		() => (nowPlayingOpen = false)
+	);
+	trackLayer(
+		() => ui.activeSpace !== 'home',
+		() => (ui.activeSpace = 'home')
+	);
+	$effect(() => {
+		syncFromHistory(page.state.depth ?? 0);
+	});
+	// Un rechargement conserve l'état d'historique : on repart d'une pile vide.
+	$effect(() => {
+		untrack(() => {
+			if ((page.state.depth ?? 0) > 0) replaceState('', {});
+		});
+	});
+	// Retour haptique : une courte vibration à l'appui d'un bouton (tactile uniquement).
+	$effect(() => {
+		const press = (e: PointerEvent) => {
+			if (e.pointerType === 'mouse') return;
+			const el = (e.target as Element | null)?.closest('button, [role="button"], [role="tab"]');
+			if (el && !(el as HTMLButtonElement).disabled) buzz(8);
+		};
+		window.addEventListener('pointerdown', press, { passive: true, capture: true });
+		return () => window.removeEventListener('pointerdown', press, { capture: true });
+	});
 	let shortcutsOpen = $state(false);
 	// Palette de commandes (Ctrl/Cmd+K) : navigation et actions rapides.
 	let commandPaletteOpen = $state(false);
+	trackLayer(
+		() => commandPaletteOpen,
+		() => (commandPaletteOpen = false)
+	);
 
 	// ---- Diffusion sur un autre appareil ----
 	// 1) API Remote Playback (Chromecast/AirPlay natif du navigateur) — indispo en WebView.
@@ -1536,6 +1572,15 @@
 		</div>
 		<div class="header-right">
 			<span class="app-header__tagline">Personal Audio Terminal</span>
+			<button
+				type="button"
+				class="header-gear"
+				onclick={() => (commandPaletteOpen = true)}
+				aria-label="Rechercher"
+				title="Rechercher (Ctrl+K)"
+			>
+				<svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><circle cx="6.5" cy="6.5" r="4.5" /><path d="M10 10l4.5 4.5" /></svg>
+			</button>
 			<button
 				type="button"
 				class="header-gear"

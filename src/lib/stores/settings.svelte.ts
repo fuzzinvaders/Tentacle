@@ -50,6 +50,10 @@ export type Settings = {
 	volumeNormalization: boolean;
 	/** Durée du fondu enchaîné entre titres (s ; 0 = désactivé). Musique Jellyfin/local. */
 	crossfadeSec: number;
+	/** Retour haptique (courte vibration) sur les boutons et les gestes, appareils tactiles. */
+	haptics: boolean;
+	/** Téléchargements hors-ligne bloqués tant que l'appareil est sur le réseau mobile. */
+	downloadWifiOnly: boolean;
 };
 
 const DEFAULTS: Settings = {
@@ -66,7 +70,9 @@ const DEFAULTS: Settings = {
 	eqBands: [0, 0, 0, 0, 0],
 	endlessPlayback: false,
 	volumeNormalization: false,
-	crossfadeSec: 0
+	crossfadeSec: 0,
+	haptics: true,
+	downloadWifiOnly: true
 };
 
 function loadStored(): Settings {

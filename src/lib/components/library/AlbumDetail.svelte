@@ -4,6 +4,7 @@
 	import { primaryImageUrl } from '$lib/api/jellyfin';
 	import { formatTime } from '$lib/format';
 	import { contextTrigger } from '$lib/actions/contextTrigger';
+	import { swipeRow } from '$lib/actions/swipeRow';
 	import type { ContextMenuItem } from '$lib/stores/contextMenu.svelte';
 	import { downloads } from '$lib/stores/downloads.svelte';
 	import { offlineSupported } from '$lib/downloads';
@@ -152,7 +153,9 @@
 </div>
 
 {#if loading}
-	<p class="loading">Chargement des titres…</p>
+	<ul class="sk-rows" aria-busy="true" aria-label="Chargement des titres">
+		{#each Array(6) as _, i (i)}<li></li>{/each}
+	</ul>
 {:else if tracks.length === 0}
 	<p class="loading">Aucun titre dans cet album.</p>
 {:else}
@@ -161,7 +164,7 @@
 			{@const isCurrent = currentTrackId === `jellyfin-${track.Id}`}
 			{@const fav = track.UserData?.IsFavorite ?? false}
 			{@const unavailable = hasOfflineTracks && !downloads.has(track.Id)}
-			<li class="track" class:is-current={isCurrent} class:is-unavailable={unavailable} use:contextTrigger={() => trackMenu(track)}>
+			<li class="track" class:is-current={isCurrent} class:is-unavailable={unavailable} use:contextTrigger={() => trackMenu(track)} use:swipeRow={{ onRight: () => onPlayNext(track), onLeft: () => onEnqueue(track) }}>
 				<button type="button" class="track__play" onclick={() => onPlayTrack(track)} aria-label={`Lire ${track.Name}`}>
 					<span class="track__num">{isCurrent && playing ? '♪' : (track.IndexNumber ?? i + 1)}</span>
 					<span class="track__title">{track.Name}</span>
@@ -450,6 +453,31 @@
 		.icon-btn {
 			min-width: 44px;
 			height: 44px;
+		}
+	}
+
+	/* Lignes fantômes pendant le chargement des titres. */
+	.sk-rows {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+	.sk-rows li {
+		height: 2.4rem;
+		background: var(--metal-dark);
+		animation: sk-pulse 1.2s ease-in-out infinite;
+	}
+	@keyframes sk-pulse {
+		50% {
+			opacity: 0.45;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.sk-rows li {
+			animation: none;
 		}
 	}
 </style>

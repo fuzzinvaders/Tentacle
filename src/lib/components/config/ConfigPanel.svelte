@@ -310,6 +310,24 @@
 	<label class="pref-row">
 		<input
 			type="checkbox"
+			checked={settings.values.haptics}
+			onchange={(e) => settings.set('haptics', e.currentTarget.checked)}
+		/>
+		Retour haptique (légère vibration sur les boutons et les gestes)
+	</label>
+
+	<label class="pref-row">
+		<input
+			type="checkbox"
+			checked={settings.values.downloadWifiOnly}
+			onchange={(e) => settings.set('downloadWifiOnly', e.currentTarget.checked)}
+		/>
+		Télécharger hors-ligne uniquement en Wi-Fi (pas sur le réseau mobile)
+	</label>
+
+	<label class="pref-row">
+		<input
+			type="checkbox"
 			checked={settings.values.volumeNormalization}
 			onchange={(e) => settings.set('volumeNormalization', e.currentTarget.checked)}
 		/>

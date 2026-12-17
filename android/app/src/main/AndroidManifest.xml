@@ -45,4 +45,6 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Notification média (écran verrouillé) sur Android 13+ (permission d'exécution). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Retour haptique (courte vibration sur les boutons et gestes). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

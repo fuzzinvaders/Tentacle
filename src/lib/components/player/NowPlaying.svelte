@@ -6,6 +6,7 @@
 	import { currentLineIndex } from '$lib/lrc';
 	import { getEpisodeChapters } from '$lib/api/localPodcasts';
 	import { currentChapterIndex, type Chapter } from '$lib/chapters';
+	import { buzz } from '$lib/haptics';
 	import { extractAlbumColors, type AlbumColors } from '$lib/albumColors';
 
 	let {
@@ -230,6 +231,17 @@
 	function onVol(e: Event) {
 		player.volume = Number((e.target as HTMLInputElement).value);
 	}
+	// Mode voiture : écran épuré, gros boutons précédent / lecture / suivant faciles à viser.
+	let car = $state(typeof localStorage !== 'undefined' && localStorage.getItem('tentacle:carmode') === '1');
+	function toggleCar() {
+		car = !car;
+		buzz(12);
+		try {
+			localStorage.setItem('tentacle:carmode', car ? '1' : '0');
+		} catch {
+			/* stockage indisponible : le mode vaut pour cette session */
+		}
+	}
 	function onSleepChange(e: Event) {
 		const v = (e.target as HTMLSelectElement).value;
 		if (v === 'off') sleep.cancel();
@@ -250,6 +262,7 @@
 {#if open}
 	<div
 		class="np scanlines"
+		class:np--car={car}
 		role="dialog"
 		aria-label="Lecture en cours"
 		aria-modal="true"
@@ -279,6 +292,15 @@
 						aria-label="Diffuser vers un appareil"
 					>⇉</button>
 				{/if}
+				<button
+					type="button"
+					class="np__chip"
+					class:is-on={car}
+					onclick={toggleCar}
+					aria-pressed={car}
+					title="Mode voiture : gros boutons"
+					aria-label="Mode voiture"
+				>🚗</button>
 				<button
 					type="button"
 					class="np__chip"
@@ -941,5 +963,41 @@
 			width: min(52vw, 220px);
 			height: min(52vw, 220px);
 		}
+	}
+
+	/* Mode voiture : on ne garde que le titre, la progression et trois énormes boutons. */
+	.np--car .np__side,
+	.np--car .np__viz,
+	.np--car .np__vol,
+	.np--car .np__sleep {
+		display: none;
+	}
+	.np--car .np__art {
+		width: min(34vw, 150px);
+		height: min(34vw, 150px);
+	}
+	.np--car .np__title {
+		font-size: 1.7rem;
+		line-height: 1.2;
+	}
+	.np--car .np__artist {
+		font-size: 1.2rem;
+	}
+	.np--car .np__controls {
+		width: 100%;
+		gap: 0.8rem;
+	}
+	.np--car .np__controls .np__btn {
+		flex: 1;
+		width: auto;
+		height: min(26vh, 9rem);
+		font-size: 3rem;
+	}
+	.np--car .np__controls .np__btn:first-child,
+	.np--car .np__controls .np__btn:last-child {
+		display: none;
+	}
+	.np--car .np__controls .np__btn--play {
+		flex: 1.6;
 	}
 </style>

@@ -9,7 +9,10 @@ declare global {
 			user: SafeUser | null;
 		}
 		// interface PageData {}
-		// interface PageState {}
+		/** Profondeur de la pile de couches (voir $lib/stores/backStack.svelte.ts). */
+		interface PageState {
+			depth?: number;
+		}
 		// interface Platform {}
 	}
 

@@ -1,5 +1,12 @@
 <script lang="ts">
 	import { contextMenu } from '$lib/stores/contextMenu.svelte';
+	import { trackLayer } from '$lib/stores/backStack.svelte';
+
+	// Retour ferme le menu.
+	trackLayer(
+		() => contextMenu.visible,
+		() => contextMenu.close()
+	);
 
 	let menuEl = $state<HTMLDivElement>();
 

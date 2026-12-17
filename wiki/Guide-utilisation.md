@@ -101,7 +101,8 @@ rien n'est masqué en silence, même sur une très grosse collection.
 
 Tes favoris Jellyfin, en trois sections : **Artistes**, **Albums** (un clic ouvre la fiche) et **Titres**,
 avec **▶ Tout lire** et un ♥ par ligne de titre pour retirer le favori. Le ♥ d'un album ou d'un artiste
-(fiche, menu contextuel) les ajoute ici ; la vue se recharge à chaque retour.
+(fiche, menu contextuel) les ajoute ici ; la vue se recharge à chaque retour. Avec l'**APK**, **⭳ Hors-ligne** télécharge d'un coup les titres
+favoris pas encore sur l'appareil.
 
 ### ⭳ Téléchargés — **APK**
 
@@ -300,6 +301,23 @@ Au centre : grande pochette, visualiseur animé, contrôles et volume.
 À droite, trois onglets : **Paroles** (synchronisées via LRCLIB, la ligne courante défile
 automatiquement), **Chapitres** (si l'épisode en fournit) et **File**.
 
+### Mode voiture
+
+Le bouton **🚗** (en haut du plein écran) épure l'écran : pochette réduite, titre en gros et trois
+énormes boutons **précédent / lecture / suivant**, faciles à viser au volant. Le choix est mémorisé.
+
+### Bouton Retour (Android) et geste retour
+
+Retour **ferme d'abord la couche du dessus** — menu contextuel, recherche, plein écran « Lecture en
+cours », fiche d'album ou d'artiste, puis espace ouvert — avant de revenir à l'Accueil. Il ne quitte
+l'application que depuis l'Accueil, sans rien d'ouvert.
+
+### Gestes sur les titres (tactile)
+
+Sur une ligne de titre (fiche d'album, Favoris) : **balayer vers la droite = lire ensuite**,
+**vers la gauche = ajouter à la file**. Une courte vibration confirme (réglage **Retour haptique**
+dans Configuration ; les boutons vibrent aussi légèrement).
+
 ### Contrôles système
 
 Titre, pochette, lecture/pause, précédent/suivant et barre de progression apparaissent sur
@@ -341,6 +359,8 @@ de décodage sont réessayées jusqu'à 3 fois.
   Le filtre *Téléchargés* de l'onglet Albums et les badges **⭳** sur les pochettes aident aussi.
 - **Lecture automatique depuis le disque** : dès qu'un titre est téléchargé, Tentacle le lit depuis
   l'appareil au lieu du réseau — partout dans l'app, sans rien changer à tes habitudes.
+- **Wi-Fi uniquement** : par défaut, aucun téléchargement ne démarre sur le réseau mobile (réglage
+  **Télécharger hors-ligne uniquement en Wi-Fi** dans Configuration ; la détection fiable est celle de l'APK).
 - **Supprimer** demande une confirmation, puis libère l'espace.
 
 Les radios, podcasts et fichiers locaux ne sont pas téléchargeables par cette fonction.

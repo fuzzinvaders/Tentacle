@@ -12,6 +12,9 @@ class UiStore {
 	 * (version web) : cela déplacerait l'utilisateur alors qu'il a peut-être déjà navigué.
 	 * La Configuration n'est jamais un espace de démarrage (elle s'ouvre à la demande).
 	 */
+	/** Dernière catégorie ouverte dans la Bibliothèque : conservée quand on change d'onglet. */
+	libraryCategory = $state<string>('suggestions');
+
 	activeSpace = $state<SpaceId>(
 		settings.values.startupSpace === 'config' ? 'home' : settings.values.startupSpace
 	);

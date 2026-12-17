@@ -2,6 +2,11 @@
 	import PixelPanel from '$lib/components/shared/PixelPanel.svelte';
 	import SourceCard from '$lib/components/shared/SourceCard.svelte';
 	import { albumsFromSongs } from '$lib/albums';
+	import { trackLayer } from '$lib/stores/backStack.svelte';
+	import { swipeRow } from '$lib/actions/swipeRow';
+	import { settings } from '$lib/stores/settings.svelte';
+	import { onCellular } from '$lib/network';
+	import SkeletonGrid from '$lib/components/shared/SkeletonGrid.svelte';
 	import LibraryGrid from '$lib/components/library/LibraryGrid.svelte';
 	import AlbumDetail from '$lib/components/library/AlbumDetail.svelte';
 	import PlaylistsPanel from '$lib/components/library/PlaylistsPanel.svelte';
@@ -59,7 +64,17 @@
 		| 'playlists'
 		| 'stats'
 		| 'downloads';
-	let category = $state<Category>('suggestions');
+	// La catégorie ouverte est mémorisée (ui) : changer d'onglet puis revenir retrouve la même vue.
+	function restoredCategory(): Category {
+		const saved = ui.libraryCategory;
+		const known = ['suggestions', 'artistes', 'albums', 'favoris', 'playlists', 'stats', 'downloads'];
+		if (!known.includes(saved) || (saved === 'downloads' && !offlineSupported())) return 'suggestions';
+		return saved as Category;
+	}
+	let category = $state<Category>(restoredCategory());
+	$effect(() => {
+		ui.libraryCategory = category;
+	});
 	let query = $state('');
 
 	/**
@@ -456,6 +471,7 @@
 		if (!conn) return;
 		const album = findAlbum(albumId);
 		if (!album) return;
+		rememberScroll();
 		selectedAlbum = album;
 		albumOrigin = origin;
 		albumTracks = [];
@@ -479,6 +495,7 @@
 			similarArtists.find((a) => a.Id === artistId) ??
 			favoriteArtists.find((a) => a.Id === artistId);
 		if (!artist) return;
+		rememberScroll();
 		selectedArtist = artist;
 		artistAlbums = [];
 		similarArtists = [];
@@ -640,6 +657,38 @@
 		if (category === 'favoris' && !loadedCats.has('favoris')) loadCategory('favoris');
 	}
 
+	// Bouton Retour : referme la fiche d'album, puis celle de l'artiste.
+	trackLayer(
+		() => selectedArtist !== null,
+		() => (selectedArtist = null)
+	);
+	trackLayer(
+		() => selectedAlbum !== null,
+		() => closeAlbum()
+	);
+
+	// Position de défilement : au retour d'une fiche (Retour ou bouton), la liste est remise là où
+	// elle était au lieu de repartir en haut.
+	let savedScroll = 0;
+	let wasDetailOpen = false;
+	const scroller = () => document.querySelector<HTMLElement>('.app-main');
+	function rememberScroll() {
+		if (selectedAlbum || selectedArtist) return;
+		savedScroll = scroller()?.scrollTop ?? 0;
+	}
+	const detailOpen = $derived(selectedAlbum !== null || selectedArtist !== null);
+	$effect(() => {
+		const open = detailOpen;
+		if (wasDetailOpen && !open) {
+			const y = savedScroll;
+			requestAnimationFrame(() => {
+				const el = scroller();
+				if (el) el.scrollTop = y;
+			});
+		}
+		wasDetailOpen = open;
+	});
+
 	/** Depuis « Favoris » : ouvre la fiche d'un artiste (qui vit dans l'onglet Artistes). */
 	function openFavoriteArtist(artistId: string) {
 		switchCategory('artistes');
@@ -690,6 +739,44 @@
 		toasts.info(`« ${item.Name} » ajouté à la file`);
 	}
 
+	/** Réseau mobile + réglage « Wi-Fi uniquement » : le téléchargement est refusé avec un message. */
+	function blockedByCellular(): boolean {
+		if (!settings.values.downloadWifiOnly || !onCellular()) return false;
+		toasts.error('Réseau mobile : téléchargement en Wi-Fi uniquement (réglage dans Configuration).');
+		return true;
+	}
+
+	let favDlProgress = $state<{ done: number; total: number } | null>(null);
+	/** Télécharge les titres favoris pas encore hors-ligne. */
+	async function downloadFavorites() {
+		const conn = jellyfin.connection;
+		if (!conn || favDlProgress) return;
+		const todo = favoriteSongs.filter((t) => !downloads.has(t.Id));
+		if (todo.length === 0) {
+			toasts.info('Tous tes favoris sont déjà hors-ligne');
+			return;
+		}
+		if (blockedByCellular()) return;
+		let processed = 0;
+		let ok = 0;
+		favDlProgress = { done: 0, total: todo.length };
+		try {
+			await mapLimit(todo, 2, async (t) => {
+				try {
+					await downloadTrack(conn, t);
+					ok++;
+				} catch {
+					/* titre en échec ignoré ; le compteur reflète les réussites */
+				}
+				processed++;
+				favDlProgress = { done: processed, total: todo.length };
+			});
+			toasts.info(`Favoris téléchargés (${ok}/${todo.length})`);
+		} finally {
+			favDlProgress = null;
+		}
+	}
+
 	async function toggleDownload(item: JellyfinItem) {
 		const conn = jellyfin.connection;
 		if (!conn) return;
@@ -699,6 +786,7 @@
 			toasts.info('Téléchargement supprimé');
 			return;
 		}
+		if (blockedByCellular()) return;
 		toasts.info(`Téléchargement de « ${item.Name} »…`);
 		try {
 			await downloadTrack(conn, item);
@@ -780,6 +868,7 @@
 				toasts.info("Téléchargements de l'album supprimés");
 				return;
 			}
+			if (blockedByCellular()) return;
 			const total = albumTracks.length;
 			let processed = 0;
 			let ok = 0;
@@ -1117,7 +1206,7 @@
 				</button>
 			</div>
 			{#if loading}
-				<p class="loading">Chargement des albums…</p>
+				<SkeletonGrid count={4} />
 			{:else}
 				<LibraryGrid items={artistAlbumItems} onSelect={(id) => openAlbum(id, 'artist')} menuFor={albumMenu} badgeFor={albumBadge} emptyMessage="Aucun album pour cet artiste." />
 			{/if}
@@ -1128,7 +1217,7 @@
 				</section>
 			{/if}
 		{:else if loading}
-			<p class="loading">Chargement…</p>
+			<SkeletonGrid count={8} />
 		{:else if category === 'albums'}
 			{#if !normalizedQuery}
 				<div class="library-filters">
@@ -1231,6 +1320,17 @@
 					>
 						▶ Tout lire
 					</button>
+					{#if offlineSupported()}
+						<button
+							type="button"
+							class="pixel-btn pixel-btn--ghost"
+							disabled={!!favDlProgress}
+							title="Télécharger les titres favoris pour l'écoute hors-ligne"
+							onclick={downloadFavorites}
+						>
+							{favDlProgress ? `⭳ ${favDlProgress.done}/${favDlProgress.total}` : '⭳ Hors-ligne'}
+						</button>
+					{/if}
 				</div>
 				{#if filteredFavoriteSongs.length === 0}
 					<p class="loading">Aucun favori pour « {query.trim()} ».</p>
@@ -1238,7 +1338,7 @@
 					<ol class="fav-list">
 						{#each filteredFavoriteSongs as song (song.Id)}
 							{@const isCurrent = player.current?.id === `jellyfin-${song.Id}`}
-							<li class="fav" class:is-current={isCurrent} use:contextTrigger={() => favSongMenu(song)}>
+							<li class="fav" class:is-current={isCurrent} use:contextTrigger={() => favSongMenu(song)} use:swipeRow={{ onRight: () => playNextTrack(song), onLeft: () => enqueueTrack(song) }}>
 								<button type="button" class="fav__play" onclick={() => playTrack(song)} aria-label={`Lire ${song.Name}`}>
 									<span class="fav__icon">{isCurrent && player.playing ? '♪' : '♥'}</span>
 									<span class="fav__title">{song.Name}</span>
