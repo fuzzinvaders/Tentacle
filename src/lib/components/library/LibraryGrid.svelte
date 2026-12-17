@@ -70,6 +70,15 @@
 		gap: 0.9rem;
 	}
 
+	/* Téléphone : toujours deux colonnes. Avec un minimum de 9,5 rem, la grille retombait à une
+	   seule colonne et chaque pochette occupait toute la largeur. */
+	@media (max-width: 600px) {
+		.grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.6rem;
+		}
+	}
+
 	.card {
 		font-family: var(--font-pixel);
 		width: 100%;

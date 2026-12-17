@@ -72,6 +72,8 @@ describe('soutien', () => {
 	});
 
 	const layout = lire('src/routes/+layout.svelte');
+	// Le pied de page (version, licence, soutien) vit désormais à la fin de Configuration.
+	const pied = lire('src/lib/components/config/AboutFooter.svelte');
 
 	it('le pied de page affiche licence, gratuité et soutien', () => {
 		// On vérifie que le layout référence les CONSTANTES et non des textes recopiés : c'est
@@ -84,7 +86,7 @@ describe('soutien', () => {
 			'SUPPORT_LABEL',
 			'kofiUrl()'
 		]) {
-			expect(layout).toContain(c);
+			expect(pied).toContain(c);
 		}
 		// Et le libellé lui-même n'est pas vide, sinon le bouton n'aurait pas de texte.
 		expect(SUPPORT_LABEL.length).toBeGreaterThan(0);
@@ -110,6 +112,6 @@ describe('soutien', () => {
 
 	it('le lien du pied de page ne dépend pas du script tiers', () => {
 		// Le lien est rendu à partir de kofiUrl(), donc il survit à un échec de chargement.
-		expect(layout).toContain('href={kofiUrl()}');
+		expect(pied).toContain('href={kofiUrl()}');
 	});
 });

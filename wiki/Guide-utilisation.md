@@ -16,9 +16,10 @@ Toutes les sources partagent **un seul lecteur et une seule file d'attente** : t
 album, changer d'onglet, chercher une radio — la lecture continue. Le lecteur reste visible en bas
 en permanence.
 
-L'en-tête affiche aussi, sur la **version web connectée** : ton identifiant (avec ★ si tu es
-administrateur), un bouton **Déconnexion**, et un badge **⚠ Non synchronisé** si la sauvegarde de
-ta configuration vers le serveur a échoué.
+Sur la **version web connectée**, l'en-tête affiche un badge **⚠ Non synchronisé** si la sauvegarde de
+ta configuration vers le serveur a échoué ; sur ordinateur il montre aussi ton identifiant (avec ★
+si tu es administrateur) et **Déconnexion**. Sur téléphone, ces deux-là sont en tête de
+**Configuration**.
 
 ---
 
@@ -29,13 +30,15 @@ Un tableau de bord qui agrège toutes tes sources. Chaque section disparaît si 
 - **Découvrir** (accès rapides posés directement sous les onglets) — **∞ Mix surprise** (une sélection de titres similaires générée par Jellyfin à
   partir de ton album le plus récent), **🔀 Lecture aléatoire** (100 titres au hasard dans toute la
   bibliothèque), et **⌁ Radio au hasard** si tu as des stations enregistrées.
-- **Reprendre les podcasts** — jusqu'à 8 épisodes commencés et non terminés, quelle que soit ta
-  source de podcasts (sauf celui qui est déjà dans le lecteur).
+- **Reprendre** — un seul bloc, en rangée défilante : tes derniers **albums écoutés** et tes
+  **épisodes de podcast commencés** (jusqu'à 8 au total, entrelacés ; l'épisode déjà dans le
+  lecteur n'y figure pas), quelle que soit ta source de podcasts.
 - **♥ Favoris** — jusqu'à 12 titres favoris ; un clic lance le titre.
 - **Récemment ajoutés** — jusqu'à 12 albums ; un clic lance l'album entier.
 
-Chaque section a un lien **Voir tout** vers l'espace correspondant. Pas de carte « Reprendre » :
-le lecteur en bas affiche déjà le titre en cours avec ▶/⏸. Les onglets n'ont pas non plus de
+Chaque section a un lien **Voir tout** vers l'espace correspondant. Pas de carte « Reprendre » pour
+le titre en cours : le lecteur en bas l'affiche déjà avec ▶/⏸ — et cette barre n'apparaît que
+lorsqu'un titre est chargé. Sur téléphone, les pochettes sont toujours en **deux colonnes**. Les onglets n'ont pas non plus de
 titre répété au-dessus du contenu ; **sur téléphone**, ils tiennent sur **une seule ligne** (seul
 l'onglet actif affiche son nom, les autres sont des icônes).
 
@@ -54,7 +57,7 @@ leur nom au lieu des points de suspension, pour que l'endroit où tu es reste li
 ### Suggestions
 
 L'onglet par défaut. Une rangée d'accès rapides (**∞ Mix surprise**,
-**🔀 Lecture aléatoire**) puis trois sections d'albums : **Récemment ajoutés**, **Lus récemment**,
+**🔀 Lecture aléatoire**, côte à côte sur téléphone) puis trois sections d'albums : **Récemment ajoutés**, **Lus récemment**,
 **Fréquemment lus**.
 
 ### Artistes
@@ -430,7 +433,7 @@ aux podcasts intégrés, les téléchargements et le réveil. Le détail exact e
   voir [Configuration](Configuration#cors--mixed-content--à-lire-si-une-connexion-échoue).
 - La connexion échoue derrière un reverse proxy → la variable **`ORIGIN`** est probablement
   manquante : voir [Installation Docker](Installation-Docker).
-- Un doute sur la version déployée → le **pied de page du lecteur** affiche le commit et la date
-  du build.
+- Un doute sur la version déployée → le bas de **Configuration** affiche la version, le commit et
+  la date du build.
 - Pour signaler un problème de façon utile, le [Plan de test](Plan-de-test#5-modèle-de-rapport-de-problème)
   propose un modèle.

@@ -27,13 +27,8 @@
 	import {
 		KOFI,
 		KOFI_WIDGET_SRC,
-		LICENCE_URL,
-		LICENCE_LABEL,
-		FREE_LABEL,
-		DONATION_LABEL,
 		SUPPORT_LABEL,
-		supportEnabled,
-		kofiUrl
+		supportEnabled
 	} from '$lib/support';
 	import { formatTime } from '$lib/format';
 	import PodcastProgressSync from '$lib/components/podcasts/PodcastProgressSync.svelte';
@@ -211,9 +206,6 @@
 	});
 
 	// Version affichée dans le pied de page (injectée au build par Vite, voir vite.config.ts).
-	const appVersion = __APP_VERSION__;
-	const appCommit = __APP_COMMIT__;
-	const appBuildDate = __APP_BUILD_DATE__;
 
 	// Synchronisation du profil serveur (web authentifié uniquement). Sur mobile,
 	// data.user est absent (pas de +layout.server dans le build statique) → on ne
@@ -1601,23 +1593,13 @@
 			     écran « relie une source » à un visiteur qui n'a aucun serveur. -->
 			<DemoInvite enabled={Boolean(data.demoMode) && data.user?.id !== DEMO_ACCOUNT_ID} />
 			{@render children()}
-				<p class="app-version" title={`Tentacle v${appVersion} — commit ${appCommit} — build du ${appBuildDate}`}>
-					<span>v{appVersion} · {appCommit} · {appBuildDate}</span>
-					<span class="sep">·</span>
-					<a href={LICENCE_URL} target="_blank" rel="noopener noreferrer">{LICENCE_LABEL}</a>
-					<span class="sep">·</span>
-					<span>{FREE_LABEL} {DONATION_LABEL}</span>
-					{#if supportEnabled}
-						<span class="sep">·</span>
-						<!-- Lien direct : contrairement au widget flottant, il ne dépend d'aucun tiers
-						     et reste donc présent même si le script de Ko-fi ne charge pas. -->
-						<a href={kofiUrl()} target="_blank" rel="noopener noreferrer">{SUPPORT_LABEL}</a>
-					{/if}
-				</p>
 		{/if}
 	</main>
 
 	{#if !isAuthPage}
+	<!-- Rien dans le lecteur : pas de barre vide ("File vide / Ajoutez un morceau") qui mange de la
+	     hauteur pour ne rien commander. Elle apparaît dès qu'un titre est chargé. -->
+	{#if player.current}
 	<footer class="player-bar" aria-label="Lecteur audio">
 		<!-- Walkman en format fin : même façade, même cassette (bobines + étiquette) et mêmes
 		     boutons à LED que l'ancien boîtier, sur une seule ligne. Les réglages avancés
@@ -1712,6 +1694,7 @@
 			</div>
 		</div>
 	</footer>
+	{/if}
 	{/if}
 </div>
 
@@ -2322,34 +2305,6 @@
 		}
 	}
 
-	.app-version {
-		/* Dernier élément du contenu défilant (la barre du lecteur reste fine). */
-		margin: auto 0 0;
-		padding-top: 1rem;
-		font-size: 0.6rem;
-		letter-spacing: 0.08em;
-		color: var(--metal-mid);
-		font-variant-numeric: tabular-nums;
-		user-select: text;
-		/* Licence, gratuité et soutien tiennent sur la même ligne que la version, et passent à
-		   la ligne proprement sur téléphone plutôt que d'élargir le boîtier. */
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		justify-content: center;
-		gap: 0 0.35rem;
-	}
-
-	.app-version a {
-		color: var(--metal-mid);
-		text-decoration: underline;
-	}
-	.app-version a:hover {
-		color: var(--gold-bright);
-	}
-	.app-version .sep {
-		opacity: 0.55;
-	}
 
 	@media (max-width: 900px) {
 		.app-header__tagline {
@@ -2393,6 +2348,13 @@
 		}
 
 		.header-lights {
+			display: none;
+		}
+
+		/* Nom d'utilisateur et « Déconnexion » : dans Configuration sur téléphone. L'alerte de
+		   synchronisation, elle, reste visible. */
+		.user-name,
+		.user-menu form {
 			display: none;
 		}
 

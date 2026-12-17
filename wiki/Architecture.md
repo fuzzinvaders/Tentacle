@@ -120,7 +120,7 @@ auto-réparation si un build précédent a été interrompu). Sans cela, le hook
 requête de génération du fallback SPA et la redirigerait vers `/login` — la génération statique
 échouerait.
 
-La **version affichée** en pied de page (`v0.0.1 · <commit> · <date>`) vient de constantes
+La **version affichée** (bas de Configuration, composant `AboutFooter`) (`v0.0.1 · <commit> · <date>`) vient de constantes
 injectées au build : `__APP_VERSION__`, `__APP_COMMIT__`, `__APP_BUILD_DATE__`. Comme l'image
 Docker ne contient pas `.git`, la CI passe le commit et la date en `--build-arg`
 (`SOURCE_COMMIT`, `SOURCE_DATE`).

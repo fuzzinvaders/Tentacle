@@ -15,6 +15,7 @@
 	import AlarmConfig from '$lib/components/config/AlarmConfig.svelte';
 	import EqualizerPanel from '$lib/components/config/EqualizerPanel.svelte';
 	import AccountSettings from '$lib/components/config/AccountSettings.svelte';
+	import AboutFooter from '$lib/components/config/AboutFooter.svelte';
 	import { localFiles } from '$lib/stores/localFiles.svelte';
 	import { page } from '$app/state';
 	import { DEMO_ACCOUNT_ID } from '$lib/demo';
@@ -77,6 +78,18 @@
 		}
 	];
 </script>
+
+{#if page.data.user}
+	<!-- Session : nom et déconnexion (retirés de l'en-tête sur téléphone). -->
+	<div class="session">
+		<span class="session__name">
+			{page.data.user.username}{#if page.data.user.isAdmin}<span class="session__admin"> ★</span>{/if}
+		</span>
+		<form method="POST" action="/logout">
+			<button type="submit" class="pixel-btn pixel-btn--ghost">Déconnexion</button>
+		</form>
+	</div>
+{/if}
 
 {#if page.data.user && page.data.user.id !== DEMO_ACCOUNT_ID}
 	<AccountSettings />
@@ -422,7 +435,23 @@
 	</PixelPanel>
 {/if}
 
+<AboutFooter />
+
 <style>
+	.session {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	.session__name {
+		color: var(--cream-bright);
+		letter-spacing: 0.04em;
+	}
+	.session__admin {
+		color: var(--gold-bright);
+	}
+
 	h3 {
 		margin-bottom: 0.75rem;
 	}

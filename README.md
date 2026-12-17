@@ -117,7 +117,7 @@ ouverte**, pour qu'un script tiers ne partage jamais sa page avec le champ de mo
 est **absent de l'application Android** (un script distant contredirait son fonctionnement
 hors-ligne, et un lien de paiement externe dans une app relève des règles de Google Play). Pour
 retirer le soutien entièrement, vide la constante `KOFI` dans
-[`src/lib/support.ts`](src/lib/support.ts) : le lien du pied de page, lui, ne dépend d'aucun tiers.
+[`src/lib/support.ts`](src/lib/support.ts) : le lien « Me soutenir » (bas de Configuration), lui, ne dépend d'aucun tiers.
 
 La musique, les podcasts et les radios que tu écoutes ne relèvent évidemment pas de cette licence :
 Tentacle est un lecteur, il ne distribue aucun contenu.

@@ -17,7 +17,7 @@ décroissant** : le §1 est celui qui compte.
 
 ### Avant de commencer
 
-1. **Vérifie la version déployée** — le pied de page affiche `v0.0.1 · <commit> · <date>`.
+1. **Vérifie la version déployée** — le bas de **Configuration** affiche `v0.0.1 · <commit> · <date>`.
    Compare le commit court à celui de `main` ; s'il diffère, l'image Docker n'est pas à jour
    (`docker compose pull && docker compose up -d`).
 2. **Sauvegarde tes réglages** — Configuration → *Sauvegarde des réglages* → exporter.
@@ -64,7 +64,7 @@ publication)*
 
 | # | Test | Attendu |
 | --- | --- | --- |
-| 1.2.1 | En source **Intégrés**, avec un épisode en cours : aller à l'**Accueil** | Section « Reprendre les podcasts » présente avec cet épisode (absente s'il est déjà chargé dans le lecteur) |
+| 1.2.1 | En source **Intégrés**, avec un épisode en cours : aller à l'**Accueil** | Bloc « Reprendre » présent avec cet épisode (absente s'il est déjà chargé dans le lecteur) |
 | 1.2.2 | Cliquer cet épisode depuis l'Accueil, écouter un peu, revenir aux Podcasts | La progression est bien enregistrée (l'épisode reste « En cours » avec la bonne position) |
 | 1.2.3 | En source **Intégrés**, sans Jellyfin ni PinePods connectés | L'Accueil ne dit **pas** « connecte une source » puisque des podcasts existent |
 | 1.2.4 | `Ctrl+K` (web) → taper le nom d'un podcast local | Il apparaît dans les résultats, avec la mention *Podcast* |

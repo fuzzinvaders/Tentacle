@@ -1,6 +1,7 @@
 <script lang="ts">
 	import PixelPanel from '$lib/components/shared/PixelPanel.svelte';
 	import SourceCard from '$lib/components/shared/SourceCard.svelte';
+	import { albumsFromSongs } from '$lib/albums';
 	import LibraryGrid from '$lib/components/library/LibraryGrid.svelte';
 	import AlbumDetail from '$lib/components/library/AlbumDetail.svelte';
 	import PlaylistsPanel from '$lib/components/library/PlaylistsPanel.svelte';
@@ -154,26 +155,7 @@
 	let loadingTracks = $state(false);
 	let error = $state('');
 
-	/** Collapse a list of played songs into distinct albums (dedup by AlbumId), preserving the
-	 * incoming order (recent-first / most-played-first) so the derived album row keeps that rank. */
-	function albumsFromSongs(songs: JellyfinItem[], limit: number): JellyfinItem[] {
-		const seen = new Set<string>();
-		const out: JellyfinItem[] = [];
-		for (const s of songs) {
-			const id = s.AlbumId;
-			if (!id || seen.has(id)) continue;
-			seen.add(id);
-			out.push({
-				Id: id,
-				Name: s.Album ?? 'Album inconnu',
-				Type: 'MusicAlbum',
-				AlbumArtist: s.AlbumArtist ?? s.Artists?.[0],
-				ImageTags: s.AlbumPrimaryImageTag ? { Primary: s.AlbumPrimaryImageTag } : undefined
-			});
-			if (out.length >= limit) break;
-		}
-		return out;
-	}
+	// (albumsFromSongs : voir $lib/albums)
 
 	function imageOf(item: JellyfinItem, round = false) {
 		const conn = jellyfin.connection;
@@ -200,10 +182,6 @@
 
 	// Graine pour « Mix surprise » : un album récemment/souvent écouté (sinon récemment ajouté).
 	const mixSeed = $derived(recentlyPlayed[0] ?? frequentlyPlayed[0] ?? recentlyAdded[0] ?? null);
-
-	function resumePlayback() {
-		if (player.current) player.playing = true;
-	}
 
 	// Recharge la liste d'albums selon le tri/genre courant (hors recherche), première tranche.
 	async function reloadAlbums() {
@@ -1308,14 +1286,9 @@
 			<PlaylistsPanel />
 		{:else}
 			<!-- Reprise & découverte : accès rapide en tête (façon « Jump back in »). -->
-			{#if !normalizedQuery && (player.current || mixSeed)}
+			<!-- (Pas de carte « Reprendre » : le lecteur affiche déjà le titre en cours.) -->
+			{#if !normalizedQuery}
 				<div class="quick-row">
-					{#if player.current}
-						<button type="button" class="quick-card" onclick={resumePlayback}>
-							<span class="quick-card__tag">Reprendre</span>
-							<span class="quick-card__title">{player.playing ? '❚❚ ' : '▶ '}{player.current.title}</span>
-						</button>
-					{/if}
 					{#if mixSeed}
 						<button
 							type="button"
@@ -1365,6 +1338,23 @@
 		flex-wrap: wrap;
 		gap: 0.4rem;
 		margin-bottom: 1rem;
+	}
+
+	/* Téléphone : une seule rangée qui défile (au lieu de passer sur 2 lignes). */
+	@media (max-width: 600px) {
+		.library-categories {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none;
+			margin-bottom: 0.75rem;
+		}
+		.library-categories::-webkit-scrollbar {
+			display: none;
+		}
+		.library-categories :global(.category-btn) {
+			flex: 0 0 auto;
+			white-space: nowrap;
+		}
 	}
 
 	.library-search {
@@ -1485,6 +1475,21 @@
 		grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
 		gap: 0.75rem;
 		margin-bottom: 1.5rem;
+	}
+
+	@media (max-width: 600px) {
+		/* Deux cartes côte à côte plutôt qu'empilées. */
+		.quick-row {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0.5rem;
+			margin-bottom: 1rem;
+		}
+		.quick-card {
+			padding: 0.5rem 0.6rem;
+		}
+		.quick-card__title {
+			font-size: 0.78rem;
+		}
 	}
 
 	.quick-card {

@@ -9,6 +9,7 @@
 	import { ui } from '$lib/stores/ui.svelte';
 	import { settings } from '$lib/stores/settings.svelte';
 	import { toasts } from '$lib/stores/toasts.svelte';
+	import { albumsFromSongs } from '$lib/albums';
 	import { songToTrack } from '$lib/jellyfinTrack';
 	import { episodeToTrack } from '$lib/podcastTrack';
 	import { stationToTrack } from '$lib/radioTrack';
@@ -16,6 +17,7 @@
 		getMusicViewId,
 		getFavoriteSongs,
 		getRecentlyAddedAlbums,
+		getRecentlyPlayedSongs,
 		getAlbumTracks,
 		getInstantMix,
 		getRandomSongs,
@@ -31,6 +33,7 @@
 
 	let favorites = $state<JellyfinItem[]>([]);
 	let recentAlbums = $state<JellyfinItem[]>([]);
+	let playedAlbums = $state<JellyfinItem[]>([]);
 	let inProgress = $state<PinePodsEpisode[]>([]);
 	let busy = $state(false);
 	let loaded = false;
@@ -66,12 +69,14 @@
 		if (!conn) return;
 		try {
 			const parent = (await getMusicViewId(conn).catch(() => null)) ?? undefined;
-			const [favs, recent] = await Promise.all([
+			const [favs, recent, played] = await Promise.all([
 				getFavoriteSongs(conn).catch(() => []),
-				getRecentlyAddedAlbums(conn, parent).catch(() => [])
+				getRecentlyAddedAlbums(conn, parent).catch(() => []),
+				getRecentlyPlayedSongs(conn, parent).catch(() => [])
 			]);
 			favorites = favs.slice(0, 12);
 			recentAlbums = recent.slice(0, 12);
+			playedAlbums = albumsFromSongs(played, 6);
 		} catch {
 			/* section masquée si vide */
 		}
@@ -120,9 +125,6 @@
 	function resumeEpisode(ep: PinePodsEpisode) {
 		player.playNow(episodeToTrack(ep, isLocalPodcasts));
 	}
-	function resumePlayback() {
-		if (player.current) player.playing = true;
-	}
 	async function mixSurprise() {
 		const conn = jellyfin.connection;
 		const seed = recentAlbums[0];
@@ -165,6 +167,34 @@
 		inProgress.filter((ep) => player.current?.id !== `podcast-${ep.episodeid}`)
 	);
 
+	// Un seul bloc « Reprendre » : derniers albums écoutés ET épisodes de podcast commencés,
+	// entrelacés (le dernier album, le dernier épisode, l'avant-dernier album…).
+	type ResumeItem = { key: string; kind: 'Album' | 'Podcast'; title: string; sub: string; image?: string; run: () => void };
+	const resumeItems = $derived.by(() => {
+		const albums: ResumeItem[] = playedAlbums.map((a) => ({
+			key: `a-${a.Id}`,
+			kind: 'Album',
+			title: a.Name,
+			sub: a.AlbumArtist ?? '',
+			image: albumCard(a).imageUrl,
+			run: () => playAlbum(a.Id)
+		}));
+		const eps: ResumeItem[] = resumable.map((ep) => ({
+			key: `e-${ep.episodeid}`,
+			kind: 'Podcast',
+			title: ep.episodetitle,
+			sub: ep.podcastname,
+			image: ep.episodeartwork || undefined,
+			run: () => resumeEpisode(ep)
+		}));
+		const out: ResumeItem[] = [];
+		for (let i = 0; i < Math.max(albums.length, eps.length) && out.length < 8; i++) {
+			if (albums[i]) out.push(albums[i]);
+			if (eps[i] && out.length < 8) out.push(eps[i]);
+		}
+		return out;
+	});
+
 	const hasLocalPodcasts = $derived(isLocalPodcasts && localPodcasts.list().length > 0);
 	const nothingConnected = $derived(!jellyfin.connected && !pinepods.connected && !hasLocalPodcasts);
 </script>
@@ -190,21 +220,20 @@
 		{/if}
 	</div>
 
-	{#if resumable.length > 0}
+	{#if resumeItems.length > 0}
 		<PixelPanel>
 			<div class="row-head">
-				<h3>Reprendre les podcasts</h3>
-				<button type="button" class="link" onclick={() => (ui.activeSpace = 'podcasts')}>Voir tout</button>
+				<h3>Reprendre</h3>
 			</div>
 			<ul class="ep-row">
-				{#each resumable as ep (ep.episodeid)}
+				{#each resumeItems as it (it.key)}
 					<li>
-						<button type="button" class="ep" onclick={() => resumeEpisode(ep)}>
+						<button type="button" class="ep" onclick={it.run}>
 							<div class="ep__art" aria-hidden="true">
-								{#if ep.episodeartwork}<img src={ep.episodeartwork} alt="" loading="lazy" />{/if}
+								{#if it.image}<img src={it.image} alt="" loading="lazy" />{/if}
 							</div>
-							<span class="ep__title">{ep.episodetitle}</span>
-							<span class="ep__pod">{ep.podcastname}</span>
+							<span class="ep__title">{it.title}</span>
+							<span class="ep__pod">{it.kind}{it.sub ? ` · ${it.sub}` : ''}</span>
 						</button>
 					</li>
 				{/each}
