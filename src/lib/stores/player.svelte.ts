@@ -306,7 +306,33 @@ class PlayerStore {
 		this.playing = true;
 	}
 
+	/** Au-delà de ce délai d'écoute, « précédent » recommence le titre au lieu de reculer. */
+	static readonly RESTART_AFTER_SEC = 3;
+	/** Incrémenté quand « précédent » demande de revenir au début du titre en cours : le lecteur
+	 * (+layout) l'observe pour replacer l'élément <audio> à 0. */
+	restartTick = $state(0);
+
+	/** Comme sur un lecteur classique : après quelques secondes d'écoute, « précédent » revient au
+	 * début du titre en cours ; un second appui (ou un appui dans les premières secondes) passe au
+	 * titre précédent. Pas de redémarrage sur une radio (flux continu, non repositionnable). */
 	prev() {
+		if (
+			this.currentIndex >= 0 &&
+			this.current?.source !== 'radio' &&
+			this.positionSec > PlayerStore.RESTART_AFTER_SEC
+		) {
+			this.positionSec = 0;
+			this.restartTick += 1;
+			this.playing = true;
+			return;
+		}
+		if (this.currentIndex === 0 && this.current?.source !== 'radio') {
+			// Premier titre de la file : rien avant, on recommence celui-ci.
+			this.positionSec = 0;
+			this.restartTick += 1;
+			this.playing = true;
+			return;
+		}
 		if (this.currentIndex > 0) {
 			this.currentIndex -= 1;
 			this.positionSec = 0;

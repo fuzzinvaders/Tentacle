@@ -195,7 +195,7 @@ page ont été touchés récemment, donc une vérification s'impose.
 | 3.2.2 | Ajouter un album entier à la file | Tous les titres ajoutés dans l'ordre |
 | 3.2.3 | Réordonner la file | L'ordre est respecté, le titre courant continue |
 | 3.2.4 | Retirer un titre de la file | Retiré sans interrompre la lecture |
-| 3.2.5 | Précédent / Suivant | Cohérent, y compris en mode aléatoire |
+| 3.2.5 | Précédent / Suivant | Cohérent, y compris en mode aléatoire. Précédent après plus de 3 s : retour au début du titre ; 2e appui : titre d'avant |
 | 3.2.6 | Répétition (aucune / file / titre) | Les trois modes se comportent comme annoncé |
 
 ### 3.3 Confort d'écoute

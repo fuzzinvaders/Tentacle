@@ -1279,6 +1279,15 @@
 		player.volume = Number((e.target as HTMLInputElement).value);
 	}
 
+	// « Précédent » après quelques secondes d'écoute : retour au début du titre en cours.
+	let lastRestartTick = player.restartTick;
+	$effect(() => {
+		const tick = player.restartTick;
+		if (tick === lastRestartTick) return;
+		lastRestartTick = tick;
+		if (activeEl) activeEl.currentTime = 0;
+	});
+
 	/** Positionne la lecture (utilisé par l'écran plein écran). */
 	function seekTo(sec: number) {
 		if (activeEl) activeEl.currentTime = sec;

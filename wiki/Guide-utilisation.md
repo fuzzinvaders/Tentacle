@@ -242,7 +242,7 @@ laisse toute la place à la navigation) et l'écran plein écran ci-dessous.
 
 - **Ruban de progression** sous la cassette : cliquer ou glisser pour se déplacer, temps écoulé /
   total — ou `● DIRECT` pour une radio.
-- **Transport** : **⏮** précédent · **▶/⏸** · **⏭** · **☰** file d'attente, avec un **badge indiquant
+- **Transport** : **⏮** précédent (au-delà de 3 s d'écoute, il revient d'abord au début du titre ; un second appui passe au titre d'avant) · **▶/⏸** · **⏭** · **☰** file d'attente, avec un **badge indiquant
   le nombre de titres** · **▴** ouvre le plein écran.
 - **Volume** : curseur à gauche des boutons sur écran large (sur téléphone : touches de volume, ou
   l'écran plein écran). Sur téléphone, bobines et précédent sont masqués (glisser l'étiquette).
