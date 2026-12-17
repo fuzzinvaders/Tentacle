@@ -160,6 +160,11 @@
 		player.playNow(stationToTrack(s));
 	}
 
+	// L'épisode déjà chargé dans le lecteur (barre du bas) n'a pas à être reproposé ici.
+	const resumable = $derived(
+		inProgress.filter((ep) => player.current?.id !== `podcast-${ep.episodeid}`)
+	);
+
 	const hasLocalPodcasts = $derived(isLocalPodcasts && localPodcasts.list().length > 0);
 	const nothingConnected = $derived(!jellyfin.connected && !pinepods.connected && !hasLocalPodcasts);
 </script>
@@ -172,45 +177,27 @@
 		</p>
 	</PixelPanel>
 {:else}
-	{#if player.current}
-		<PixelPanel>
-			<div class="resume">
-				<div class="resume__art" aria-hidden="true">
-					{#if player.current.artworkUrl}<img src={player.current.artworkUrl} alt="" />{/if}
-				</div>
-				<div class="resume__info">
-					<span class="label-tag">Reprendre</span>
-					<strong>{player.current.title}</strong>
-					<small>{player.current.subtitle}</small>
-				</div>
-				<button type="button" class="pixel-btn pixel-btn--play" onclick={resumePlayback} aria-label="Reprendre la lecture">
-					{player.playing ? '⏸' : '▶'}
-				</button>
-			</div>
-		</PixelPanel>
-	{/if}
+	<!-- Le lecteur (barre du bas) affiche déjà le titre en cours avec ▶/⏸ : plus de carte
+	     « Reprendre » qui répétait pochette, titre et bouton. Les accès rapides sont posés
+	     directement sur la page, sans cadre ni étiquette. -->
+	<div class="discover">
+		{#if jellyfin.connected}
+			<button type="button" class="pixel-btn pixel-btn--ghost" title="Mix surprise : des titres similaires à ce que tu écoutes" disabled={busy || recentAlbums.length === 0} onclick={mixSurprise}>∞ Mix surprise</button>
+			<button type="button" class="pixel-btn pixel-btn--ghost" title="Lecture aléatoire dans toute la bibliothèque" disabled={busy} onclick={shuffleAll}>🔀 Lecture aléatoire</button>
+		{/if}
+		{#if radios.stations.length > 0}
+			<button type="button" class="pixel-btn pixel-btn--ghost" title="Une de tes stations radio au hasard" onclick={randomRadio}>⌁ Radio au hasard</button>
+		{/if}
+	</div>
 
-	<PixelPanel sunken>
-		<span class="label-tag">Découvrir</span>
-		<div class="discover">
-			{#if jellyfin.connected}
-				<button type="button" class="pixel-btn pixel-btn--ghost" title="Mix surprise : des titres similaires à ce que tu écoutes" disabled={busy || recentAlbums.length === 0} onclick={mixSurprise}>∞ Mix surprise</button>
-				<button type="button" class="pixel-btn pixel-btn--ghost" title="Lecture aléatoire dans toute la bibliothèque" disabled={busy} onclick={shuffleAll}>🔀 Lecture aléatoire</button>
-			{/if}
-			{#if radios.stations.length > 0}
-				<button type="button" class="pixel-btn pixel-btn--ghost" title="Une de tes stations radio au hasard" onclick={randomRadio}>⌁ Radio au hasard</button>
-			{/if}
-		</div>
-	</PixelPanel>
-
-	{#if inProgress.length > 0}
+	{#if resumable.length > 0}
 		<PixelPanel>
 			<div class="row-head">
 				<h3>Reprendre les podcasts</h3>
 				<button type="button" class="link" onclick={() => (ui.activeSpace = 'podcasts')}>Voir tout</button>
 			</div>
 			<ul class="ep-row">
-				{#each inProgress as ep (ep.episodeid)}
+				{#each resumable as ep (ep.episodeid)}
 					<li>
 						<button type="button" class="ep" onclick={() => resumeEpisode(ep)}>
 							<div class="ep__art" aria-hidden="true">
@@ -260,41 +247,6 @@
 		text-decoration: underline;
 	}
 
-	.resume {
-		display: flex;
-		align-items: center;
-		gap: 1rem;
-	}
-	.resume__art {
-		width: 3.5rem;
-		height: 3.5rem;
-		flex-shrink: 0;
-		background: var(--metal-dark);
-		border: 2px solid var(--bezel);
-		overflow: hidden;
-	}
-	.resume__art img {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-	.resume__info {
-		flex: 1;
-		min-width: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.1rem;
-	}
-	.resume__info strong,
-	.resume__info small {
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-	.resume__info small {
-		color: var(--muted);
-	}
-
 	/* Une seule ligne : en `flex-wrap: wrap`, les trois boutons passaient l'un sous l'autre sur
 	   téléphone et mangeaient beaucoup de hauteur. Ils partagent donc la largeur (`flex: 1`), et
 	   leur libellé se tronque plutôt que de forcer un retour à la ligne — le glyphe reste visible
@@ -303,7 +255,6 @@
 		display: flex;
 		flex-wrap: nowrap;
 		gap: 0.6rem;
-		margin-top: 0.6rem;
 	}
 
 	.discover :global(.pixel-btn) {
@@ -316,6 +267,9 @@
 	}
 
 	@media (max-width: 600px) {
+		.ep {
+			width: 7rem;
+		}
 		.discover {
 			gap: 0.4rem;
 		}

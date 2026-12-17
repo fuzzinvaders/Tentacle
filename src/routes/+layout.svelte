@@ -1579,10 +1579,12 @@
 					tabindex={ui.activeSpace === space.id ? 0 : -1}
 					class="space-nav__tab"
 					class:is-active={ui.activeSpace === space.id}
+					aria-label={space.label}
+					title={space.label}
 					onclick={() => (ui.activeSpace = space.id)}
 				>
 					<span class="space-nav__glyph" aria-hidden="true">{space.glyph}</span>
-					{space.label}
+					<span class="space-nav__label">{space.label}</span>
 				</button>
 			{/each}
 		</div>
@@ -2398,17 +2400,40 @@
 			padding: 0.6rem 0.6rem 0;
 		}
 
+		/* Une seule ligne : l'onglet actif garde son libellé et prend la place, les autres se
+		   réduisent à leur icône (le nom reste en infobulle et pour les lecteurs d'écran). Les
+		   quatre onglets en grille 2×2 prenaient deux rangées pour rien. */
 		.space-nav__tablist {
-			display: grid;
-			grid-template-columns: repeat(2, 1fr);
-			gap: 0.4rem;
+			flex-wrap: nowrap;
+			gap: 0.35rem;
 		}
 
 		.space-nav__tab {
-			padding: 0.5rem 0.4rem 0.55rem;
-			font-size: 0.68rem;
+			flex: 0 0 auto;
+			min-width: 2.9rem;
+			padding: 0.45rem 0.5rem 0.5rem;
+			font-size: 0.7rem;
 			justify-content: center;
-			gap: 0.3rem;
+			gap: 0.35rem;
+		}
+
+		.space-nav__tab.is-active {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+
+		.space-nav__tab:not(.is-active) .space-nav__label {
+			display: none;
+		}
+
+		.space-nav__glyph {
+			font-size: 1.05rem;
+		}
+
+		.space-nav__label {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
 		}
 
 		.app-main {

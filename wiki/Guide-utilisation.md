@@ -26,16 +26,18 @@ ta configuration vers le serveur a échoué.
 
 Un tableau de bord qui agrège toutes tes sources. Chaque section disparaît si elle est vide.
 
-- **Reprendre** — reprend la lecture en cours (pochette, titre, ▶/⏸).
-- **Découvrir** — **∞ Mix surprise** (une sélection de titres similaires générée par Jellyfin à
+- **Découvrir** (accès rapides posés directement sous les onglets) — **∞ Mix surprise** (une sélection de titres similaires générée par Jellyfin à
   partir de ton album le plus récent), **🔀 Lecture aléatoire** (100 titres au hasard dans toute la
   bibliothèque), et **⌁ Radio au hasard** si tu as des stations enregistrées.
 - **Reprendre les podcasts** — jusqu'à 8 épisodes commencés et non terminés, quelle que soit ta
-  source de podcasts.
+  source de podcasts (sauf celui qui est déjà dans le lecteur).
 - **♥ Favoris** — jusqu'à 12 titres favoris ; un clic lance le titre.
 - **Récemment ajoutés** — jusqu'à 12 albums ; un clic lance l'album entier.
 
-Chaque section a un lien **Voir tout** vers l'espace correspondant.
+Chaque section a un lien **Voir tout** vers l'espace correspondant. Pas de carte « Reprendre » :
+le lecteur en bas affiche déjà le titre en cours avec ▶/⏸. Les onglets n'ont pas non plus de
+titre répété au-dessus du contenu ; **sur téléphone**, ils tiennent sur **une seule ligne** (seul
+l'onglet actif affiche son nom, les autres sont des icônes).
 
 ---
 
@@ -51,7 +53,7 @@ leur nom au lieu des points de suspension, pour que l'endroit où tu es reste li
 
 ### Suggestions
 
-L'onglet par défaut. Une rangée d'accès rapides (**Reprendre**, **∞ Mix surprise**,
+L'onglet par défaut. Une rangée d'accès rapides (**∞ Mix surprise**,
 **🔀 Lecture aléatoire**) puis trois sections d'albums : **Récemment ajoutés**, **Lus récemment**,
 **Fréquemment lus**.
 

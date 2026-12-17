@@ -64,7 +64,7 @@ publication)*
 
 | # | Test | Attendu |
 | --- | --- | --- |
-| 1.2.1 | En source **Intégrés**, avec un épisode en cours : aller à l'**Accueil** | Section « Reprendre les podcasts » présente avec cet épisode |
+| 1.2.1 | En source **Intégrés**, avec un épisode en cours : aller à l'**Accueil** | Section « Reprendre les podcasts » présente avec cet épisode (absente s'il est déjà chargé dans le lecteur) |
 | 1.2.2 | Cliquer cet épisode depuis l'Accueil, écouter un peu, revenir aux Podcasts | La progression est bien enregistrée (l'épisode reste « En cours » avec la bonne position) |
 | 1.2.3 | En source **Intégrés**, sans Jellyfin ni PinePods connectés | L'Accueil ne dit **pas** « connecte une source » puisque des podcasts existent |
 | 1.2.4 | `Ctrl+K` (web) → taper le nom d'un podcast local | Il apparaît dans les résultats, avec la mention *Podcast* |
