@@ -2519,13 +2519,10 @@
 			gap: 0.75rem;
 		}
 
-		/* Barre compacte : colle au bas de l'écran, bord à bord, sans cadre pixel. */
+		/* Barre compacte : la carte teintée garde un petit cadre discret (liseré du thème). */
 		.player-bar {
-			padding: 0;
-			padding-bottom: env(safe-area-inset-bottom);
-			border-top: 0;
-			box-shadow: none;
-			background: var(--mp-bg, var(--plum-deep));
+			padding: 0.4rem 0.6rem;
+			padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
 		}
 		.player-mini {
 			display: none;
@@ -2535,6 +2532,9 @@
 			display: flex;
 			align-items: stretch;
 			height: 3.5rem;
+			border: 2px solid var(--bezel);
+			box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+			overflow: hidden;
 			background: var(--mp-bg, var(--plum-deep));
 			color: #fff;
 			transition: background 0.4s;
