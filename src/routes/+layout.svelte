@@ -7,6 +7,7 @@
 	import { replaceState } from '$app/navigation';
 	import { trackLayer, syncFromHistory } from '$lib/stores/backStack.svelte';
 	import { buzz } from '$lib/haptics';
+	import { extractAlbumColors } from '$lib/albumColors';
 	import { ui, type SpaceId } from '$lib/stores/ui.svelte';
 	import { player } from '$lib/stores/player.svelte';
 	import { settings, EQ_FREQUENCIES, EQ_GAIN_LIMIT } from '$lib/stores/settings.svelte';
@@ -193,6 +194,30 @@
 			else player.prev();
 		}
 	}
+
+	/** `rgb(r, g, b)` assombri d’un facteur, pour que le texte blanc reste lisible. */
+	function darken(rgb: string, k: number): string {
+		const m = rgb.match(/\d+/g)?.map(Number);
+		if (!m || m.length < 3) return rgb;
+		return `rgb(${Math.round(m[0] * k)}, ${Math.round(m[1] * k)}, ${Math.round(m[2] * k)})`;
+	}
+
+	// Teinte de la barre compacte (téléphone) : couleur dominante de la pochette courante.
+	let miniTint = $state<string | null>(null);
+	let miniTintUrl = '';
+	$effect(() => {
+		const url = player.current?.artworkUrl;
+		if (!url) {
+			miniTint = null;
+			miniTintUrl = '';
+			return;
+		}
+		if (url === miniTintUrl) return;
+		miniTintUrl = url;
+		extractAlbumColors(url).then((c) => {
+			if (player.current?.artworkUrl === url) miniTint = c ? darken(c.accent, 0.62) : null;
+		});
+	});
 
 	// Volume mémorisé avant coupure (raccourci « M »).
 	let preMuteVolume = 0.8;
@@ -1649,6 +1674,47 @@
 		<!-- Walkman en format fin : même façade, même cassette (bobines + étiquette) et mêmes
 		     boutons à LED que l'ancien boîtier, sur une seule ligne. Les réglages avancés
 		     (aléatoire, répétition, vitesse, paroles, file…) sont dans le plein écran. -->
+		<!-- Téléphone : barre compacte façon lecteur multimédia (pochette, titre, lecture/suivant,
+		     fine ligne de progression), teintée par la pochette. Le walkman ci-dessous est réservé
+		     aux écrans larges. -->
+		<div class="mp" style:--mp-bg={miniTint ?? 'var(--plum-deep)'}>
+			<div class="mp__progress" aria-hidden="true">
+				<span style:width={isLiveStream ? '100%' : `${progressRatio * 100}%`}></span>
+			</div>
+			<!-- svelte-ignore a11y_no_static_element_interactions -->
+			<div
+				class="mp__main"
+				role="button"
+				tabindex="0"
+				onpointerdown={onMiniDown}
+				onpointerup={onMiniUp}
+				onkeydown={(e) => {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						openNowPlaying();
+					}
+				}}
+				title="Glisser : titre précédent/suivant · toucher ou glisser vers le haut : plein écran"
+				aria-label="Ouvrir le lecteur plein écran"
+			>
+				<span class="mp__art" aria-hidden="true">
+					{#if player.current.artworkUrl}
+						<img src={player.current.artworkUrl} alt="" />
+					{:else}
+						<span class="mp__art-ph">♪</span>
+					{/if}
+				</span>
+				<span class="mp__text">
+					<span class="mp__sub">{player.current.subtitle ?? ''}{#if sleep.active} · ☾{/if}</span>
+					<span class="mp__title">{player.current.title}</span>
+				</span>
+			</div>
+			<button type="button" class="mp__btn" onclick={togglePlayback} aria-label={player.playing ? 'Pause' : 'Lire'}>
+				{player.playing ? '⏸' : '▶'}
+			</button>
+			<button type="button" class="mp__btn" onclick={() => player.next()} aria-label="Piste suivante">⏭</button>
+		</div>
+
 		<div class="player-mini">
 			<div class="wm-window">
 				<span class="wm-reel" class:is-live={player.playing} aria-hidden="true"></span>
@@ -2056,6 +2122,11 @@
 		box-shadow: var(--playerbar-shadow, 0 6px 0 0 inset var(--shadow));
 	}
 
+	/* ---- Barre compacte (téléphone) ---- */
+	.mp {
+		display: none;
+	}
+
 	/* ---- Lecteur : walkman en format fin (le plein écran vit dans NowPlaying) ---- */
 
 	/* Façade : métal patiné (dithering) + biseau + scanlines, comme l'ancien boîtier. */
@@ -2448,8 +2519,100 @@
 			gap: 0.75rem;
 		}
 
+		/* Barre compacte : colle au bas de l'écran, bord à bord, sans cadre pixel. */
 		.player-bar {
-			padding: 0.4rem 0.6rem 0.45rem;
+			padding: 0;
+			padding-bottom: env(safe-area-inset-bottom);
+			border-top: 0;
+			box-shadow: none;
+			background: var(--mp-bg, var(--plum-deep));
+		}
+		.player-mini {
+			display: none;
+		}
+		.mp {
+			position: relative;
+			display: flex;
+			align-items: stretch;
+			height: 3.5rem;
+			background: var(--mp-bg, var(--plum-deep));
+			color: #fff;
+			transition: background 0.4s;
+		}
+		.mp__progress {
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 3px;
+			background: rgba(255, 255, 255, 0.22);
+		}
+		.mp__progress span {
+			display: block;
+			height: 100%;
+			background: var(--gold-bright);
+		}
+		.mp__main {
+			flex: 1;
+			min-width: 0;
+			display: flex;
+			align-items: stretch;
+			gap: 0.75rem;
+			cursor: pointer;
+			touch-action: none;
+			user-select: none;
+		}
+		.mp__art {
+			flex: 0 0 3.5rem;
+			display: grid;
+			place-items: center;
+			background: rgba(0, 0, 0, 0.3);
+			overflow: hidden;
+		}
+		.mp__art img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+		.mp__art-ph {
+			font-size: 1.4rem;
+			opacity: 0.7;
+		}
+		.mp__text {
+			min-width: 0;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			gap: 0.1rem;
+			font-family: var(--font-body, inherit);
+		}
+		.mp__sub,
+		.mp__title {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.mp__sub {
+			font-size: 0.85rem;
+			opacity: 0.9;
+		}
+		.mp__title {
+			font-size: 0.95rem;
+			font-weight: 700;
+		}
+		.mp__btn {
+			flex: 0 0 3rem;
+			display: grid;
+			place-items: center;
+			background: transparent;
+			border: 0;
+			color: #fff;
+			font-size: 1.15rem;
+			cursor: pointer;
+		}
+		.mp__btn:active {
+			background: rgba(255, 255, 255, 0.15);
 		}
 
 		/* Walkman réduit à l'essentiel sur téléphone : ni bobines, ni volume (touches matérielles),

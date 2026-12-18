@@ -246,6 +246,10 @@ pendant la lecture, de part et d'autre de l'étiquette avec le titre et l'artist
 progression et des boutons à LED. Il n'y a volontairement **que deux formats** : cette barre (qui
 laisse toute la place à la navigation) et l'écran plein écran ci-dessous.
 
+- **Sur téléphone**, la barre devient une **carte compacte** façon lecteur multimédia : pochette pleine
+  hauteur, artiste et titre, **▶/⏸** et **⏭** à droite, fine ligne de progression en haut, et un fond
+  **teinté aux couleurs de la pochette**. Toucher (ou glisser vers le haut) ouvre le plein écran ;
+  glisser à gauche / droite change de titre. Le walkman décrit ci-dessous est celui des écrans larges.
 - **Ruban de progression** sous la cassette : cliquer ou glisser pour se déplacer, temps écoulé /
   total — ou `● DIRECT` pour une radio.
 - **Transport** : **⏮** précédent (au-delà de 3 s d'écoute, il revient d'abord au début du titre ; un second appui passe au titre d'avant) · **▶/⏸** · **⏭** · **☰** file d'attente, avec un **badge indiquant
