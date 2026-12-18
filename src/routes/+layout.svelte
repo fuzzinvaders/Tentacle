@@ -1677,6 +1677,7 @@
 		<!-- Téléphone : barre compacte façon lecteur multimédia (pochette, titre, lecture/suivant,
 		     fine ligne de progression), teintée par la pochette. Le walkman ci-dessous est réservé
 		     aux écrans larges. -->
+		<div class="mp-frame">
 		<div class="mp" style:--mp-bg={miniTint ?? 'var(--plum-deep)'}>
 			<div class="mp__progress" aria-hidden="true">
 				<span style:width={isLiveStream ? '100%' : `${progressRatio * 100}%`}></span>
@@ -1713,6 +1714,7 @@
 				{player.playing ? '⏸' : '▶'}
 			</button>
 			<button type="button" class="mp__btn" onclick={() => player.next()} aria-label="Piste suivante">⏭</button>
+		</div>
 		</div>
 
 		<div class="player-mini">
@@ -2123,7 +2125,7 @@
 	}
 
 	/* ---- Barre compacte (téléphone) ---- */
-	.mp {
+	.mp-frame {
 		display: none;
 	}
 
@@ -2519,13 +2521,26 @@
 			gap: 0.75rem;
 		}
 
-		/* Barre compacte : la carte teintée garde un petit cadre discret (liseré du thème). */
+		/* Barre compacte : même double cadre que le walkman (liseré métal + anneau intérieur) autour
+		   de la carte teintée. */
 		.player-bar {
 			padding: 0.4rem 0.6rem;
 			padding-bottom: calc(0.4rem + env(safe-area-inset-bottom));
 		}
 		.player-mini {
 			display: none;
+		}
+		.mp-frame {
+			display: block;
+			padding: 0.55rem;
+			background:
+				repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.09) 0 2px, transparent 2px 4px),
+				var(--panel);
+			border: 3px solid var(--bezel);
+			box-shadow:
+				inset 3px 3px 0 0 rgba(255, 255, 255, 0.1),
+				inset -3px -3px 0 0 rgba(0, 0, 0, 0.5),
+				inset 0 0 0 5px var(--panel-lo);
 		}
 		.mp {
 			position: relative;
